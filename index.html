@@ -77,13 +77,13 @@ section {
 /* HERO LOGO & WORDMARK */
 
 .hero-logo-container {
-    margin-bottom: 18px;
+    margin-bottom: 4px;
     position: relative;
     z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 /* Spade icon (logo.png) - starts above and drops down */
@@ -91,6 +91,8 @@ section {
     width: 350px;
     max-width: 55vw;
     height: auto;
+    display: block;
+    margin: 0 auto;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
     opacity: 0;
     transform: translateY(-80px);
@@ -104,6 +106,7 @@ section {
     max-width: 88vw;
     height: auto;
     display: block;
+    margin: 0 auto;
     opacity: 0;
     transform: translateY(12px);
     transition: opacity 0.8s ease-out, transform 0.8s ease-out;
@@ -178,11 +181,12 @@ h2 {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
-/* HERO TAGLINE (TEXT ONLY + TYPEWRITER) */
+/* HERO TAGLINE (TEXT ONLY + LEFT-ANCHORED TYPEWRITER) */
 .hero-box {
     max-width: 90%;
-    padding: 0.5rem 1rem;
-    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    position: relative;
+    display: inline-block;
 }
 
 .hero-box p {
@@ -193,6 +197,22 @@ h2 {
     letter-spacing: 0.03em;
     color: #ffffff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    text-align: left;
+}
+
+/* Invisible sizer locks the exact left starting edge so text types left-to-right */
+.tagline-sizer {
+    visibility: hidden;
+    user-select: none;
+}
+
+/* Visible typed overlay anchored strictly to the left edge */
+#heroTagline {
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    right: 0.5rem;
+    text-align: left;
 }
 
 #heroTagline.is-typing::after {
@@ -208,22 +228,89 @@ h2 {
     50% { opacity: 0; }
 }
 
-/* COMPACT ENQUIRY OVERRIDES */
+/* ENQUIRY SECTION - WARM BEIGE/WHITE BOX (20% TRANSPARENT) & MATCHING EDITORIAL FONT */
 .enquiry-box {
-    max-width: 500px;
+    max-width: 520px;
     width: 100%;
-    padding: 2rem 2.25rem 1.75rem;
+    padding: 2.25rem 2.5rem 2rem;
+    background: rgba(248, 244, 236, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
 }
 
 .enquiry-box h2 {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: 2.15rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.65rem;
+    color: #1e2d24;
 }
 
 .enquiry-box p {
-    font-size: 0.98rem;
-    line-height: 1.6;
-    opacity: 0.9;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+    color: #2c3e32;
+}
+
+/* POST-SUBMISSION CONFIRMATION STATE */
+.thank-you-view {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem 0.5rem 0.5rem;
+    animation: fadeInConfirm 0.6s ease-out forwards;
+}
+
+.thank-you-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background-color: #3d7a47;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.15rem;
+    box-shadow: 0 6px 18px rgba(61, 122, 71, 0.35);
+}
+
+.thank-you-view h2 {
+    margin-bottom: 0.75rem;
+}
+
+.thank-you-view p {
+    margin-bottom: 1.65rem;
+    max-width: 400px;
+}
+
+.secondary-btn {
+    padding: 0.7rem 1.5rem;
+    background-color: transparent;
+    color: #1e2d24;
+    border: 1px solid rgba(30, 45, 36, 0.35);
+    font-size: 1.05rem;
+}
+
+.secondary-btn:hover {
+    background-color: rgba(30, 45, 36, 0.08);
+}
+
+@keyframes fadeInConfirm {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* 1. Wordmark ("GARDENS By Chris") appears first */
@@ -254,7 +341,7 @@ form {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    margin-top: 1.25rem;
+    margin-top: 1.35rem;
     text-align: left;
 }
 
@@ -267,10 +354,10 @@ form {
 input,
 textarea {
     width: 100%;
-    padding: 0.7rem 0.9rem;
+    padding: 0.75rem 0.95rem;
     border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(30, 45, 36, 0.22);
+    background: rgba(255, 255, 255, 0.95);
     color: #1a1a1a;
     font-size: 0.95rem;
     font-family: 'Lato', sans-serif;
@@ -280,13 +367,13 @@ textarea {
 input:focus,
 textarea:focus {
     outline: none;
-    border-color: #a8e6cf;
-    box-shadow: 0 0 0 3px rgba(168, 230, 207, 0.3);
+    border-color: #3d7a47;
+    box-shadow: 0 0 0 3px rgba(61, 122, 71, 0.22);
 }
 
 textarea {
     resize: vertical;
-    min-height: 80px;
+    min-height: 85px;
 }
 
 button {
@@ -295,11 +382,11 @@ button {
     border-radius: 6px;
     background-color: #3d7a47;
     color: white;
-    font-family: 'Lato', sans-serif;
-    font-size: 0.95rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
     font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease;
     margin-top: 0.25rem;
@@ -429,6 +516,14 @@ button:disabled {
         padding: 1.75rem 1.35rem 1.25rem;
     }
 
+    .enquiry-box h2 {
+        font-size: 1.75rem;
+    }
+
+    .enquiry-box p {
+        font-size: 1.02rem;
+    }
+
     .form-row {
         grid-template-columns: 1fr;
     }
@@ -442,7 +537,7 @@ button:disabled {
     }
 
     .hero-box {
-        padding: 0.5rem 1rem;
+        padding: 0 0.5rem;
     }
 
     .hero-box p {
@@ -467,7 +562,7 @@ button:disabled {
              alt="Gardens by Chris Icon"
              class="logo">
 
-        <svg class="brand-logo" viewBox="0 0 600 190" width="420" xmlns="http://w3.org" role="img" aria-label="Gardens by Chris">
+        <svg class="brand-logo" viewBox="0 0 600 168" width="420" xmlns="http://w3.org" role="img" aria-label="Gardens by Chris">
             <defs>
                 <filter id="logoShadow" x="-10%" y="-10%" width="120%" height="120%">
                     <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
@@ -475,8 +570,9 @@ button:disabled {
             </defs>
 
             <g filter="url(#logoShadow)" fill="#ffffff">
-                <!-- Main Title -->
+                <!-- Main Title (dx="5" compensates for trailing letter-spacing="10") -->
                 <text x="300" y="92"
+                      dx="5"
                       text-anchor="middle"
                       font-family="'Playfair Display', Georgia, 'Times New Roman', serif"
                       font-size="78"
@@ -487,8 +583,9 @@ button:disabled {
                 <line x1="75" y1="142" x2="188" y2="142" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.85"/>
                 <circle cx="75" cy="142" r="2.2" fill="#ffffff" fill-opacity="0.85"/>
 
-                <!-- Subtitle -->
+                <!-- Subtitle (dx="1" compensates for trailing letter-spacing="2") -->
                 <text x="300" y="152"
+                      dx="1"
                       text-anchor="middle"
                       font-family="'Playfair Display', Georgia, 'Times New Roman', serif"
                       font-style="italic"
@@ -505,6 +602,7 @@ button:disabled {
     </div>
 
     <div class="hero-box">
+        <p class="tagline-sizer" aria-hidden="true">Bespoke garden design, landscaping, and seasonal maintenance.</p>
         <p id="heroTagline" aria-label="Bespoke garden design, landscaping, and seasonal maintenance."></p>
     </div>
 
@@ -575,42 +673,73 @@ button:disabled {
 
     <div class="content-box enquiry-box">
 
-        <h2>How can we help you?</h2>
+        <!-- Active Form View -->
+        <div id="enquiryFormContainer">
 
-        <p>
-            Have a project in mind? Send us a message below and we will get back to you shortly.
-        </p>
+            <h2>How can we help you?</h2>
 
-        <form id="enquiryForm">
+            <p>
+                Have a project in mind? Send us a message below and we will get back to you shortly.
+            </p>
 
-            <input type="text"
-                   name="name"
-                   placeholder="Your Name"
-                   required>
+            <form id="enquiryForm">
 
-            <div class="form-row">
-                <input type="email"
-                       name="email"
-                       placeholder="Email Address"
+                <input type="text"
+                       name="name"
+                       placeholder="Your Name"
                        required>
 
-                <input type="tel"
-                       name="phone"
-                       placeholder="Phone (Optional)">
+                <div class="form-row">
+                    <input type="email"
+                           name="email"
+                           placeholder="Email Address"
+                           required>
+
+                    <input type="tel"
+                           name="phone"
+                           placeholder="Phone (Optional)">
+                </div>
+
+                <textarea
+                    name="message"
+                    placeholder="Tell us about your garden and what you need..."
+                    required></textarea>
+
+                <button type="submit" id="submitBtn">
+                    Send Enquiry
+                </button>
+
+            </form>
+
+            <div id="form-status"></div>
+
+        </div>
+
+        <!-- Post-Submission Confirmation View -->
+        <div id="thankYouView" class="thank-you-view">
+
+            <div class="thank-you-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
             </div>
 
-            <textarea
-                name="message"
-                placeholder="Tell us about your garden and what you need..."
-                required></textarea>
+            <h2>Thank You</h2>
 
-            <button type="submit" id="submitBtn">
-                Send Enquiry
+            <p>
+                Your enquiry has been received. Chris will review your garden details and be in touch shortly.
+            </p>
+
+            <button type="button" id="resetEnquiryBtn" class="secondary-btn">
+                Send Another Enquiry
             </button>
 
-        </form>
-
-        <div id="form-status"></div>
+        </div>
 
     </div>
 
@@ -688,38 +817,35 @@ document.querySelectorAll('section').forEach(section => {
     observer.observe(section);
 });
 
-/* 2. EXISTING FORM SUBMISSION LOGIC */
-const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+/* 2. GOOGLE SHEETS & EMAIL SUBMISSION LOGIC */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiSKdRin6QGPdv79wJdSVOeFZGklaJuVebVVFKaMjwCtcDTKLQAAkNJAFbBmlCrBImAg/exec';
 
 const form = document.getElementById('enquiryForm');
+const formContainer = document.getElementById('enquiryFormContainer');
+const thankYouView = document.getElementById('thankYouView');
+const resetEnquiryBtn = document.getElementById('resetEnquiryBtn');
 const statusDiv = document.getElementById('form-status');
 const submitBtn = document.getElementById('submitBtn');
 
 form.addEventListener('submit', e => {
     e.preventDefault();
 
-    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
-        statusDiv.style.color = '#ffcc80';
-        statusDiv.textContent =
-            'Please configure your Google Apps Script URL first.';
-        return;
-    }
-
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
+    statusDiv.textContent = '';
 
     fetch(SCRIPT_URL, {
         method: 'POST',
+        mode: 'no-cors',
         body: new FormData(form)
     })
     .then(() => {
-        statusDiv.style.color = '#a8e6cf';
-        statusDiv.textContent =
-            'Thank you! Your enquiry has been sent to Chris.';
         form.reset();
+        formContainer.style.display = 'none';
+        thankYouView.style.display = 'flex';
     })
     .catch(error => {
-        statusDiv.style.color = '#ff8a80';
+        statusDiv.style.color = '#b52b27';
         statusDiv.textContent =
             'Something went wrong. Please try again later.';
         console.error(error);
@@ -728,6 +854,12 @@ form.addEventListener('submit', e => {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Send Enquiry';
     });
+});
+
+resetEnquiryBtn.addEventListener('click', () => {
+    thankYouView.style.display = 'none';
+    formContainer.style.display = 'block';
+    statusDiv.textContent = '';
 });
 </script>
 
