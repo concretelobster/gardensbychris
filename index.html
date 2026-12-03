@@ -183,7 +183,7 @@ section.is-visible {
     gap: 8px;
 }
 
-/* Spade icon (logo.png) - starts above and drops down */
+/* Spade icon (logo.png) - stationary reveal from bottom to top */
 .logo {
     width: 350px;
     max-width: 55vw;
@@ -192,9 +192,15 @@ section.is-visible {
     margin: 0 auto;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
     opacity: 0;
-    transform: translateY(-80px);
-    transition: opacity 0.45s ease-out, transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
+    clip-path: inset(100% 0 0 0);
+    transition: opacity 0.8s ease-out, clip-path 1.65s cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: 0s;
+}
+
+#home.is-visible .logo {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transition-delay: 0.85s;
 }
 
 /* Wordmark SVG ("GARDENS By Chris") - fades in first */
