@@ -236,13 +236,14 @@ section.is-visible {
 }
 
 /* Triggered on load AND on every transition back to #home */
-#home.animate-in .brand-logo {
-    animation: wordmarkSlowShow 1.6s ease-out var(--home-delay, 0.2s) both;
+#home.animate-in .logo {
+    animation: spadeSunriseRise 1.2s linear var(--home-delay, 0.2s) both;
 }
 
-#home.animate-in .logo {
-    animation: spadeSunriseRise 3.3s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--home-delay, 0.2s) + 0.9s) both;
+#home.animate-in .brand-logo {
+    animation: wordmarkSlowShow 1.6s ease-out calc(var(--home-delay, 0.2s) + 1.2s) both;
 }
+
 
 
 
