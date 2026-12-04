@@ -185,16 +185,16 @@ section.is-visible {
     gap: 8px;
 }
 
-/* Spade icon (logo.png) - rises from bottom like a sunrise */
+/* Spade icon (logo.png) - stays static and reveals bottom-to-top like a rising curtain */
 .logo {
     width: 350px;
     max-width: 55vw;
     height: auto;
     display: block;
     margin: 0 auto;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
     opacity: 0;
-    transform: translateY(75px);
+    -webkit-clip-path: inset(100% 0 0 0);
+    clip-path: inset(100% 0 0 0);
 }
 
 /* Wordmark SVG ("GARDENS By Chris") */
@@ -222,11 +222,16 @@ section.is-visible {
 @keyframes spadeSunriseRise {
     0% {
         opacity: 0;
-        transform: translateY(75px);
+        -webkit-clip-path: inset(100% 0 0 0);
+        clip-path: inset(100% 0 0 0);
+    }
+    10% {
+        opacity: 1;
     }
     100% {
         opacity: 1;
-        transform: translateY(0);
+        -webkit-clip-path: inset(0% 0 0 0);
+        clip-path: inset(0% 0 0 0);
     }
 }
 
@@ -236,8 +241,9 @@ section.is-visible {
 }
 
 #home.animate-in .logo {
-    animation: spadeSunriseRise 2.2s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--home-delay, 0.2s) + 0.9s) both;
+    animation: spadeSunriseRise 3.3s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--home-delay, 0.2s) + 0.9s) both;
 }
+
 
 
 /* CONTENT BOXES & EDITORIAL TYPOGRAPHY */
@@ -821,7 +827,7 @@ function startTaglineTyping(extraDelay = 0) {
     taglineEl.textContent = '';
     taglineEl.classList.remove('is-typing');
 
-    // Wait for wordmark and sunrise spade to finish before typing
+    // Wait for wordmark (0.2s + 0.9s) + 3.3s sunrise logo + 0.15s pause = 4550ms
     typeStartTimeout = setTimeout(() => {
         let index = 0;
         taglineEl.classList.add('is-typing');
@@ -835,7 +841,7 @@ function startTaglineTyping(extraDelay = 0) {
                 setTimeout(() => taglineEl.classList.remove('is-typing'), 600);
             }
         }, 38);
-    }, 2600 + extraDelay);
+    }, 4550 + extraDelay);
 }
 
 function resetTaglineTyping() {
@@ -907,6 +913,7 @@ if (cameraPositions[initialHash]) {
 } else {
     navigateToSection('home');
 }
+
 
 
 /* 2. GOOGLE SHEETS & EMAIL SUBMISSION LOGIC */
