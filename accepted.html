@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Confirmation — Gardens by Chris</title>
+
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    min-height: 100%;
+    font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 300;
+    color: #ffffff;
+    background-color: #1e2d24;
+}
+
+/* BACKGROUND LAYER MATCHING INDEX.HTML */
+.bg-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background-color: #1e2d24;
+}
+
+.bg-canvas {
+    width: 100%;
+    height: 100%;
+    background-image: url('gardens-background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.bg-viewport::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+}
+
+/* TOP NAVIGATION BAR */
+.top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem 3rem;
+    background: rgba(15, 25, 18, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nav-brand {
+    color: #ffffff;
+    text-decoration: none;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.nav-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 0.55rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    transition: background-color 0.25s ease, transform 0.15s ease;
+}
+
+.nav-action-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+}
+
+/* MAIN CENTERED CONTAINER */
+main {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 6rem 1.5rem 2.5rem;
+}
+
+.brand-logo {
+    width: 300px;
+    max-width: 75vw;
+    height: auto;
+    margin-bottom: 1.5rem;
+}
+
+/* WARM CREAM CONFIRMATION CARD */
+.confirm-box {
+    max-width: 520px;
+    width: 100%;
+    padding: 2.5rem 2.5rem 2.25rem;
+    background: rgba(248, 244, 236, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    color: #1e2d24;
+    animation: fadeInCard 0.6s ease-out forwards;
+}
+
+@keyframes fadeInCard {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.status-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #3d7a47;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.2rem;
+    box-shadow: 0 6px 18px rgba(61, 122, 71, 0.35);
+}
+
+.status-icon.declined {
+    background-color: #5c665f;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.status-icon.error {
+    background-color: #8c3b3b;
+    box-shadow: 0 6px 18px rgba(140, 59, 59, 0.3);
+}
+
+h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-size: 2.1rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.75rem;
+    color: #1e2d24;
+}
+
+.lead-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: #2c3e32;
+    margin-bottom: 1.35rem;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(30, 45, 36, 0.15);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.6rem;
+    text-align: left;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #1e2d24;
+}
+
+.home-btn {
+    display: inline-block;
+    padding: 0.85rem 1.75rem;
+    border-radius: 6px;
+    background-color: #3d7a47;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    transition: background-color 0.2s ease;
+}
+
+.home-btn:hover {
+    background-color: #33683c;
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border: 3px solid rgba(61, 122, 71, 0.25);
+    border-top-color: #3d7a47;
+    border-radius: 50%;
+    margin: 0 auto 1.2rem;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+    .top-nav { padding: 0.9rem 1.15rem; }
+    .confirm-box { padding: 2rem 1.4rem 1.75rem; }
+    h1 { font-size: 1.75rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-viewport">
+    <div class="bg-canvas"></div>
+</div>
+
+<header class="top-nav">
+    <a href="index.html" class="nav-brand">Gardens by Chris</a>
+    <div class="nav-actions">
+        <a href="tel:+447572989928" class="nav-action-btn" aria-label="Call Gardens by Chris">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+            </svg>
+        </a>
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nav-action-btn" aria-label="Gardens by Chris on Facebook">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
+            </svg>
+        </a>
+    </div>
+</header>
+
+<main>
+    <!-- Wordmark matching index.html -->
+    <svg class="brand-logo" viewBox="0 0 600 168" xmlns="http://w3.org" role="img" aria-label="Gardens by Chris">
+        <g fill="#ffffff">
+            <text x="300" y="92" dx="5" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="78" font-weight="400" letter-spacing="10">GARDENS</text>
+            <line x1="75" y1="142" x2="188" y2="142" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.85"/>
+            <circle cx="75" cy="142" r="2.2" fill="#ffffff" fill-opacity="0.85"/>
+            <text x="300" y="152" dx="1" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="36" font-weight="400" letter-spacing="2">By Chris</text>
+            <line x1="412" y1="142" x2="525" y2="142" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.85"/>
+            <circle cx="525" cy="142" r="2.2" fill="#ffffff" fill-opacity="0.85"/>
+        </g>
+    </svg>
+
+    <div class="confirm-box" id="statusBox">
+        <div class="spinner"></div>
+        <h1>Updating Your Quote...</h1>
+        <p class="lead-text">Please wait a moment while we confirm your response.</p>
+    </div>
+</main>
+
+<script>
+const SCRIPT_URL = 'https://google.com';
+
+const params = new URLSearchParams(window.location.search);
+const action = (params.get('action') || '').toLowerCase();
+const jobId = (params.get('jobId') || params.get('jobNo') || '').trim();
+const box = document.getElementById('statusBox');
+
+function renderState({ iconType, heading, message, detailsHtml }) {
+    const checkSvg = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    const infoSvg = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+    box.innerHTML = `
+        <div class="status-icon ${iconType}">${iconType === 'accepted' ? checkSvg : infoSvg}</div>
+        <h1>${heading}</h1>
+        <p class="lead-text">${message}</p>
+        ${detailsHtml ? `<div class="summary-card">${detailsHtml}</div>` : ''}
+        <a href="index.html" class="home-btn">Return to Website</a>
+    `;
+}
+
+if (!jobId || (action !== 'accept' && action !== 'decline')) {
+    renderState({
+        iconType: 'error',
+        heading: 'Invalid Quote Link',
+        message: 'This confirmation link appears incomplete. Please contact Chris directly on 07572 989928.'
+    });
+} else {
+    fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}&jobId=${encodeURIComponent(jobId)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.result === 'accepted') {
+                renderState({
+                    iconType: 'accepted',
+                    heading: `Thank You, ${data.name}!`,
+                    message: 'Your quote has been accepted. Chris has been notified and will be in touch shortly.',
+                    detailsHtml: `
+                        <strong>Job Reference:</strong> #${data.jobId}<br>
+    fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}&jobId=${encodeURIComponent(jobId)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.result === 'accepted') {
+                renderState({
+                    iconType: 'accepted',
+                    heading: `Thank You, ${data.name}!`,
+                    message: 'Your quote has been accepted. Chris has been notified and will be in touch shortly.',
+                    detailsHtml: `
+                        <strong>Job Reference:</strong> #${data.jobId}<br>
+                        <strong>Total Price:</strong> ${data.jobPrice}<br>
+                        <strong>Proposed Date:</strong> ${data.jobDate || 'To be confirmed'}
+                    `
+                });
+            } else if (data.result === 'declined') {
+                renderState({
+                    iconType: 'declined',
+                    heading: 'Quote Declined',
+                    message: `Thank you for letting us know, ${data.name}. Quote #${data.jobId} has been marked as declined.`
+                });
+            } else if (data.result === 'already_processed') {
+                renderState({
+                    iconType: data.status === 'Accepted' ? 'accepted' : 'declined',
+                    heading: `Quote #${data.jobId} Already ${data.status}`,
+                    message: `Hi ${data.name}, this quote has already been recorded as ${data.status}. Call Chris on 07572 989928 if you need any changes.`
+                });
+            } else {
+                renderState({
+                    iconType: 'error',
+                    heading: 'Quote Not Found',
+                    message: data.message || 'We could not locate that quote reference. Please call Chris on 07572 989928.'
+                });
+            }
+        })
+        .catch(() => {
+            renderState({
+                iconType: 'error',
+                heading: 'Connection Issue',
+                message: 'We could not confirm your quote right now. Please try refreshing the page or call Chris on 07572 989928.'
+            });
+        });
+}
+</script>
+
+</body>
+</html>
