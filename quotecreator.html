@@ -83,7 +83,6 @@
       text-align: center;
     }
 
-    /* + and - Row Buttons */
     .row-controls {
       display: flex;
       gap: 10px;
@@ -106,7 +105,6 @@
       background: #eef5ed;
     }
 
-    /* Hidden when only 1 row exists */
     #removeLastBtn {
       display: none;
     }
@@ -166,8 +164,8 @@
   <h2>🌿 GARDENS BY CHRIS</h2>
 
   <div class="form-group">
-    <label for="jobId">Enquiry Number (Optional)</label>
-    <select id="jobId" onchange="populateCustomer()">
+    <label for="enquiryId">Enquiry ID (Optional)</label>
+    <select id="enquiryId" onchange="populateCustomer()">
       <option value="">-- Blank (New On-Site Quote) --</option>
     </select>
     <div class="hint" id="dropdownHint">Loading enquiries from sheet...</div>
@@ -186,6 +184,11 @@
   <div class="form-group">
     <label for="custPhone">Phone</label>
     <input type="tel" id="custPhone" placeholder="07...">
+  </div>
+
+  <div class="form-group">
+    <label for="custAddress">Property Address / Postcode *</label>
+    <input type="text" id="custAddress" placeholder="Enter property address & postcode" required>
   </div>
 
   <div class="form-group">
@@ -213,7 +216,7 @@
     TOTAL: <span id="totalDisplay">£0.00</span>
   </div>
 
-  <button type="button" id="saveBtn" class="btn-save" onclick="submitQuote()">Save Quote to Jobs</button>
+  <button type="button" id="saveBtn" class="btn-save" onclick="submitQuote()">Send & Save Quote</button>
   <div id="status"></div>
 
   <script>
@@ -221,11 +224,11 @@
     let enquiryList = [];
 
     window.onload = function() {
-      addRow(); // Start with 1 row by default
+      addRow();
       loadEnquiries();
     };
 
-        async function loadEnquiries() {
+    async function loadEnquiries() {
       const hint = document.getElementById('dropdownHint');
       try {
         const res = await fetch(`${WEB_APP_URL}?action=getEnquiries`);
@@ -233,21 +236,20 @@
 
         if (data.result === 'success' && Array.isArray(data.enquiries)) {
           enquiryList = data.enquiries;
-          const dropdown = document.getElementById('jobId');
+          const dropdown = document.getElementById('enquiryId');
           dropdown.innerHTML = '<option value="">-- Blank (New On-Site Quote) --</option>';
 
           enquiryList.forEach(item => {
             const opt = document.createElement('option');
-            opt.value = item.enquiryNo;
-            opt.textContent = `${item.enquiryNo} - ${item.name}`;
+            opt.value = item.enquiryId;
+            opt.textContent = `${item.enquiryId} - ${item.name}`;
             dropdown.appendChild(opt);
           });
 
           hint.textContent = 'Leave blank for walk-up/on-site quotes, or pick an enquiry to auto-fill.';
 
-          // Auto-select if ?enquiryNo=001 was passed in the URL (e.g., from Chris's email button)
           const urlParams = new URLSearchParams(window.location.search);
-          const preselectId = urlParams.get('enquiryNo') || urlParams.get('jobId');
+          const preselectId = urlParams.get('enquiryId') || urlParams.get('enquiryNo');
           if (preselectId) {
             dropdown.value = preselectId.padStart(3, '0');
             populateCustomer();
@@ -260,7 +262,6 @@
         hint.textContent = 'Offline or connection error loading enquiries.';
       }
     }
-
 
     function addRow() {
       const tbody = document.getElementById('lineItems');
@@ -309,18 +310,17 @@
       document.getElementById('removeLastBtn').style.display = hasMultipleRows ? 'inline-block' : 'none';
     }
 
-        function populateCustomer() {
-      const selectedId = document.getElementById('jobId').value;
-      const match = enquiryList.find(e => e.enquiryNo === selectedId);
+    function populateCustomer() {
+      const selectedId = document.getElementById('enquiryId').value;
+      const match = enquiryList.find(e => e.enquiryId === selectedId);
 
       document.getElementById('custName').value = match ? match.name : '';
       document.getElementById('custEmail').value = match ? match.email : '';
       document.getElementById('custPhone').value = match ? match.phone : '';
+      document.getElementById('custAddress').value = match ? match.address : '';
     }
 
-
     function formatCurrency(num) {
-      // Formats 10 -> "£10", 10.5 -> "£10.50"
       return Number.isInteger(num) ? `£${num}` : `£${num.toFixed(2)}`;
     }
 
@@ -340,9 +340,15 @@
 
     async function submitQuote() {
       const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
 
       if (!name) {
         alert('Please enter a Customer Name.');
+        return;
+      }
+
+      if (!address) {
+        alert('Please enter the Property Address / Postcode.');
         return;
       }
 
@@ -363,7 +369,6 @@
         return;
       }
 
-      // Convert YYYY-MM-DD from date input to DD/MM/YYYY for the sheet
       const rawDate = document.getElementById('jobDate').value;
       let formattedDate = '';
       if (rawDate) {
@@ -373,13 +378,13 @@
 
       const totalNum = calculateTotal();
 
-      // Build form-encoded payload for Google Apps Script doPost
       const formData = new URLSearchParams();
       formData.append('action', 'saveQuote');
-      formData.append('jobId', document.getElementById('jobId').value);
+      formData.append('enquiryId', document.getElementById('enquiryId').value);
       formData.append('name', name);
       formData.append('email', document.getElementById('custEmail').value.trim());
       formData.append('phone', document.getElementById('custPhone').value.trim());
+      formData.append('address', address);
       formData.append('jobDate', formattedDate);
       formData.append('jobDetails', validLines.join('\n'));
       formData.append('jobPrice', formatCurrency(totalNum));
@@ -388,7 +393,7 @@
       const statusEl = document.getElementById('status');
       btn.disabled = true;
       statusEl.style.color = '#2e5a27';
-      statusEl.textContent = 'Saving to Jobs...';
+      statusEl.textContent = 'Saving & sending quote...';
 
       try {
         const res = await fetch(WEB_APP_URL, {
@@ -398,10 +403,9 @@
         const result = await res.json();
 
         if (result.result === 'success') {
-          statusEl.textContent = `✅ Quote #${result.jobId} saved to Jobs!`;
+          statusEl.textContent = `✅ Quote ${result.quoteId} saved & sent!`;
 
-          // Reset form back to 1 empty row for the next quote
-          document.getElementById('jobId').value = '';
+          document.getElementById('enquiryId').value = '';
           populateCustomer();
           document.getElementById('jobDate').value = '';
           document.getElementById('lineItems').innerHTML = '';
