@@ -277,7 +277,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqO
 
 const params = new URLSearchParams(window.location.search);
 const action = (params.get('action') || '').toLowerCase();
-const jobId = (params.get('jobId') || params.get('jobNo') || '').trim();
+const jobId = (params.get('quoteId') || params.get('jobNo') || '').trim();
 const box = document.getElementById('statusBox');
 
 function renderState({ iconType, heading, message, detailsHtml }) {
