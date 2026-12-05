@@ -7,7 +7,7 @@
 
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 
 <style>
 * {
@@ -273,7 +273,7 @@ h1 {
 </main>
 
 <script>
-const SCRIPT_URL = 'https://google.com';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2dngEzlzf7RB0FoGSbdFpj_nGatZVnGbOzNXYe-aza2eO4oRcA1yiAxzckLTHvHXezw/exec';
 
 const params = new URLSearchParams(window.location.search);
 const action = (params.get('action') || '').toLowerCase();
@@ -300,16 +300,6 @@ if (!jobId || (action !== 'accept' && action !== 'decline')) {
         message: 'This confirmation link appears incomplete. Please contact Chris directly on 07572 989928.'
     });
 } else {
-    fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}&jobId=${encodeURIComponent(jobId)}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.result === 'accepted') {
-                renderState({
-                    iconType: 'accepted',
-                    heading: `Thank You, ${data.name}!`,
-                    message: 'Your quote has been accepted. Chris has been notified and will be in touch shortly.',
-                    detailsHtml: `
-                        <strong>Job Reference:</strong> #${data.jobId}<br>
     fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}&jobId=${encodeURIComponent(jobId)}`)
         .then(res => res.json())
         .then(data => {
