@@ -257,7 +257,7 @@ section.is-visible {
     transition: opacity 0.8s ease-out var(--box-delay, 1.35s), transform 0.8s ease-out var(--box-delay, 1.35s);
 }
 
-/* ABOUT US SECTION - ALIGNED TOP WITH QUOTE BOX & MATCHING GAP */
+/* ABOUT US SECTION - DESKTOP LAYOUT */
 #about {
     --top-bar-clear: 5.5rem;
     --about-top-gap: 1.35rem;
@@ -768,6 +768,7 @@ button:disabled {
         justify-content: flex-start;
         padding-top: max(calc(50% - 8.25rem), calc(var(--top-bar-clear) + var(--about-top-gap)));
         padding-right: 2rem;
+        padding-bottom: 1.5rem;
     }
 
     .about-stack,
@@ -800,15 +801,18 @@ button:disabled {
         padding: 2.25rem 1.75rem;
     }
 
+    /* Mobile-only: vertically centre the stack with a doubled gap between boxes */
     #about {
-        --top-bar-clear: 3.65rem;
-        --about-top-gap: 1.15rem;
-        padding-top: max(calc(50% - 7.75rem), calc(var(--top-bar-clear) + var(--about-top-gap)));
-        padding-bottom: 1rem;
+        align-items: center;
+        justify-content: center;
+        padding-top: 4.5rem;
+        padding-right: 1.25rem;
+        padding-left: 1.25rem;
+        padding-bottom: 1.5rem;
     }
 
     .about-stack {
-        gap: var(--about-top-gap);
+        gap: 2.3rem;
         max-width: 390px;
     }
 
