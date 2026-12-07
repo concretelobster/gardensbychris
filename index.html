@@ -257,11 +257,13 @@ section.is-visible {
     transition: opacity 0.8s ease-out var(--box-delay, 1.35s), transform 0.8s ease-out var(--box-delay, 1.35s);
 }
 
-/* ABOUT US SECTION - SHIFTED HIGHER WITH GALLERY BELOW */
+/* ABOUT US SECTION - ALIGNED TOP WITH QUOTE BOX & MATCHING GAP */
 #about {
+    --top-bar-clear: 5.5rem;
+    --about-top-gap: 1.35rem;
     align-items: flex-end;
     justify-content: flex-start;
-    padding-top: 4.85rem;
+    padding-top: max(calc(50% - 8.25rem), calc(var(--top-bar-clear) + var(--about-top-gap)));
     padding-right: 4vw;
     padding-bottom: 1.5rem;
 }
@@ -269,10 +271,9 @@ section.is-visible {
 .about-stack {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: var(--about-top-gap);
     max-width: 440px;
     width: 100%;
-    margin-top: 0.25rem;
 }
 
 #about .about-box {
@@ -761,9 +762,11 @@ button:disabled {
 /* TABLET & MOBILE RESPONSIVENESS */
 @media (max-width: 900px) {
     #about {
+        --top-bar-clear: 5.25rem;
+        --about-top-gap: 1.25rem;
         align-items: center;
         justify-content: flex-start;
-        padding-top: 4.85rem;
+        padding-top: max(calc(50% - 8.25rem), calc(var(--top-bar-clear) + var(--about-top-gap)));
         padding-right: 2rem;
     }
 
@@ -798,14 +801,15 @@ button:disabled {
     }
 
     #about {
-        padding-top: 4.2rem;
+        --top-bar-clear: 3.65rem;
+        --about-top-gap: 1.15rem;
+        padding-top: max(calc(50% - 7.75rem), calc(var(--top-bar-clear) + var(--about-top-gap)));
         padding-bottom: 1rem;
     }
 
     .about-stack {
-        gap: 0.75rem;
+        gap: var(--about-top-gap);
         max-width: 390px;
-        margin-top: 0;
     }
 
     #about .about-box,
