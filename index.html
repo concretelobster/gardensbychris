@@ -117,6 +117,109 @@ body {
     transform: scaleX(1);
 }
 
+/* MOBILE SECTION DROPDOWN (HIDDEN ON DESKTOP) */
+.mobile-nav-dropdown {
+    display: none;
+    position: relative;
+}
+
+.mobile-nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 6px;
+    padding: 0.42rem 0.8rem;
+    margin: 0;
+    color: #ffffff;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: normal;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-nav-trigger:hover,
+.mobile-nav-trigger[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.mobile-nav-chevron {
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.mobile-nav-trigger[aria-expanded="true"] .mobile-nav-chevron {
+    transform: rotate(180deg);
+}
+
+.mobile-nav-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: max-content;
+    min-width: 0;
+    background: rgba(16, 26, 20, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 7px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 150;
+}
+
+.mobile-nav-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.mobile-nav-option {
+    width: 100%;
+    text-align: left;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: normal;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.mobile-nav-option:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.mobile-nav-option.active {
+    background: rgba(61, 122, 71, 0.35);
+    color: #ffffff;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
@@ -776,14 +879,13 @@ button:disabled {
         padding: 0.8rem 1rem;
     }
 
+    /* Swap 3 section links for a compact dropdown on mobile */
     .nav-links {
-        align-items: flex-start;
-        gap: 1rem;
+        display: none;
     }
 
-    .nav-link {
-        font-size: 0.95rem;
-        white-space: nowrap;
+    .mobile-nav-dropdown {
+        display: block;
     }
 
     h2 {
@@ -890,6 +992,27 @@ button:disabled {
         <a href="#about" class="nav-link" data-target="about">About Us</a>
         <a href="#quote" class="nav-link" data-target="quote">Get a Quote</a>
     </nav>
+
+    <!-- Mobile Section Dropdown -->
+    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+        <button type="button"
+                class="mobile-nav-trigger"
+                id="mobileNavTrigger"
+                aria-expanded="false"
+                aria-controls="mobileNavMenu"
+                aria-label="Select page section">
+            <span id="mobileNavCurrentLabel">Home</span>
+            <svg class="mobile-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </button>
+
+        <div class="mobile-nav-menu" id="mobileNavMenu" role="menu">
+            <button type="button" class="mobile-nav-option active" role="menuitem" data-target="home" data-label="Home">Home</button>
+            <button type="button" class="mobile-nav-option" role="menuitem" data-target="about" data-label="About Us">About Us</button>
+            <button type="button" class="mobile-nav-option" role="menuitem" data-target="quote" data-label="Get a Quote">Get a Quote</button>
+        </div>
+    </div>
 
     <div class="nav-actions">
         <a href="#enquiry"
@@ -1213,9 +1336,48 @@ const sections = document.querySelectorAll('section');
 const navLinks = document.querySelectorAll('.nav-link');
 const sectionJumpLinks = document.querySelectorAll('.section-jump-link');
 
+const mobileNavDropdown = document.getElementById('mobileNavDropdown');
+const mobileNavTrigger = document.getElementById('mobileNavTrigger');
+const mobileNavMenu = document.getElementById('mobileNavMenu');
+const mobileNavCurrentLabel = document.getElementById('mobileNavCurrentLabel');
+const mobileNavOptions = document.querySelectorAll('.mobile-nav-option');
+
+const sectionLabels = {
+    'home': 'Home',
+    'about': 'About Us',
+    'quote': 'Get a Quote',
+    'enquiry': 'Get in Touch'
+};
+
 let typeStartTimeout;
 let typeInterval;
 let isInitialLoad = true;
+
+function setMobileMenuOpen(open) {
+    mobileNavTrigger.setAttribute('aria-expanded', String(open));
+    mobileNavMenu.classList.toggle('is-open', open);
+}
+
+mobileNavTrigger.addEventListener('click', e => {
+    e.stopPropagation();
+    const isOpen = mobileNavTrigger.getAttribute('aria-expanded') === 'true';
+    setMobileMenuOpen(!isOpen);
+});
+
+mobileNavOptions.forEach(option => {
+    option.addEventListener('click', () => {
+        const targetId = option.dataset.target;
+        navigateToSection(targetId);
+        history.replaceState(null, '', '#' + targetId);
+        setMobileMenuOpen(false);
+    });
+});
+
+document.addEventListener('click', e => {
+    if (!mobileNavDropdown.contains(e.target)) {
+        setMobileMenuOpen(false);
+    }
+});
 
 function startTaglineTyping(extraDelay = 0) {
     clearTimeout(typeStartTimeout);
@@ -1265,6 +1427,12 @@ function navigateToSection(sectionId) {
     sectionJumpLinks.forEach(link => {
         link.classList.toggle('active', link.dataset.target === sectionId);
     });
+
+    mobileNavOptions.forEach(option => {
+        option.classList.toggle('active', option.dataset.target === sectionId);
+    });
+
+    mobileNavCurrentLabel.textContent = sectionLabels[sectionId] || 'Home';
 
     sections.forEach(sec => {
         if (sec.id === sectionId) {
@@ -1319,8 +1487,9 @@ sectionJumpLinks.forEach(link => {
     });
 });
 
-// Support initial hash navigation (#home, #about, #quote, #enquiry)
-const initialSection = window.location.hash.replace('#', '');
+// On mobile, always load Home on initial page load; on desktop, honour valid hash
+const isMobileViewport = window.matchMedia('(max-width: 600px)').matches;
+const initialSection = isMobileViewport ? 'home' : window.location.hash.replace('#', '');
 if (cameraPositions[initialSection]) {
     navigateToSection(initialSection);
 } else {
@@ -1386,6 +1555,9 @@ galleryLightbox.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+    }
     if (!galleryLightbox.classList.contains('is-open')) return;
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') showPhoto(currentPhotoIndex - 1);
