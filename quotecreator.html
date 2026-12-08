@@ -45,10 +45,27 @@
       background: white;
     }
 
+    select:disabled {
+      background: #f0f2f0;
+      color: #777;
+    }
+
     .hint {
       font-size: 12px;
       color: #666;
       margin-top: 3px;
+    }
+
+    .requested-notes {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #eef5ed;
+      border-left: 3px solid #2e5a27;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #1e2d24;
+      white-space: pre-line;
     }
 
     table {
@@ -164,11 +181,21 @@
   <h2>🌿 GARDENS BY CHRIS</h2>
 
   <div class="form-group">
-    <label for="enquiryId">Enquiry ID (Optional)</label>
-    <select id="enquiryId" onchange="populateCustomer()">
-      <option value="">-- Blank (New On-Site Quote) --</option>
+    <label for="sourceType">Type / Source</label>
+    <select id="sourceType" onchange="handleSourceTypeChange()">
+      <option value="enquiry_response">Enquiry Response</option>
+      <option value="quote_request">Quote Request</option>
+      <option value="new">New</option>
     </select>
-    <div class="hint" id="dropdownHint">Loading enquiries from sheet...</div>
+  </div>
+
+  <div class="form-group" id="sourceRecordGroup">
+    <label for="sourceRecord" id="sourceRecordLabel">Open Enquiry</label>
+    <select id="sourceRecord" onchange="populateCustomer()">
+      <option value="">-- Select an option --</option>
+    </select>
+    <div class="hint" id="dropdownHint">Loading records from sheet...</div>
+    <div id="requestedNotesBox" class="requested-notes"></div>
   </div>
 
   <div class="form-group">
@@ -221,45 +248,185 @@
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
-    let enquiryList = [];
+
+    let enquiryRecords = [];
+    let quoteRequestRecords = [];
+    let pendingPreselectId = '';
+
+    function normalizePrefixedId(raw, prefix) {
+      const cleaned = String(raw || '').trim().toUpperCase();
+      if (!cleaned) return '';
+      const prefixRegex = new RegExp(`^GBC[-\\s]?${prefix}[-\\s]?|^${prefix}[-\\s]?`, 'i');
+      const digits = cleaned.replace(prefixRegex, '').replace(/\D+/g, '');
+      return digits ? `GBC-${prefix}${digits.padStart(3, '0')}` : cleaned;
+    }
+
+    function parseUrlPreselect() {
+      const params = new URLSearchParams(window.location.search);
+      const rawId = (params.get('quoteId') || params.get('enquiryId') || params.get('id') || '').trim();
+      const rawType = (params.get('type') || '').trim().toLowerCase();
+
+      if (!rawId) return;
+
+      if (rawType === 'enquiry' || rawType === 'enquiry_response' || /^GBC[-\\s]?ENQ/i.test(rawId) || /^\d+$/.test(rawId)) {
+        document.getElementById('sourceType').value = 'enquiry_response';
+        pendingPreselectId = normalizePrefixedId(rawId, 'ENQ');
+      } else if (rawType === 'quote' || rawType === 'quote_request' || /^GBC[-\\s]?(QTE|QUOTE)/i.test(rawId)) {
+        document.getElementById('sourceType').value = 'quote_request';
+        pendingPreselectId = normalizePrefixedId(rawId, 'QTE');
+      }
+    }
 
     window.onload = function() {
       addRow();
-      loadEnquiries();
+      parseUrlPreselect();
+      handleSourceTypeChange(false);
+      loadSourceRecords();
     };
 
-    async function loadEnquiries() {
+    async function loadSourceRecords() {
       const hint = document.getElementById('dropdownHint');
       try {
         const res = await fetch(`${WEB_APP_URL}?action=getEnquiries`);
         const data = await res.json();
 
-        if (data.result === 'success' && Array.isArray(data.enquiries)) {
-          enquiryList = data.enquiries;
-          const dropdown = document.getElementById('enquiryId');
-          dropdown.innerHTML = '<option value="">-- Blank (New On-Site Quote) --</option>';
+        if (data.result === 'success') {
+          const allItems = Array.isArray(data.enquiries) ? data.enquiries : [];
 
-          enquiryList.forEach(item => {
-            const opt = document.createElement('option');
-            opt.value = item.enquiryId;
-            opt.textContent = `${item.enquiryId} - ${item.name}`;
-            dropdown.appendChild(opt);
-          });
+          enquiryRecords = allItems
+            .filter(item => item.type === 'enquiry' || /^GBC[-\\s]?ENQ/i.test(item.id || item.enquiryId || ''))
+            .map(item => ({
+              ...item,
+              recordId: normalizePrefixedId(item.id || item.enquiryId, 'ENQ')
+            }))
+            .filter(item => item.recordId && item.name);
 
-          hint.textContent = 'Leave blank for walk-up/on-site quotes, or pick an enquiry to auto-fill.';
+          quoteRequestRecords = allItems
+            .filter(item => item.type === 'quote' || /^GBC[-\\s]?(QTE|QUOTE)/i.test(item.id || item.quoteId || ''))
+            .map(item => ({
+              ...item,
+              recordId: normalizePrefixedId(item.id || item.quoteId, 'QTE')
+            }))
+            .filter(item => item.recordId && item.name);
 
-          const urlParams = new URLSearchParams(window.location.search);
-          const preselectId = urlParams.get('enquiryId') || urlParams.get('enquiryNo');
-          if (preselectId) {
-            dropdown.value = preselectId.padStart(3, '0');
-            populateCustomer();
+          renderRecordDropdown();
+
+          if (pendingPreselectId) {
+            const dropdown = document.getElementById('sourceRecord');
+            const exists = Array.from(dropdown.options).some(opt => opt.value === pendingPreselectId);
+            if (exists) {
+              dropdown.value = pendingPreselectId;
+              populateCustomer();
+            }
+            pendingPreselectId = '';
           }
         } else {
-          hint.textContent = 'Could not load enquiries. You can still enter details manually.';
+          hint.textContent = 'Could not load records. You can still enter details manually.';
         }
       } catch (err) {
         console.error(err);
-        hint.textContent = 'Offline or connection error loading enquiries.';
+        hint.textContent = 'Connection error loading records.';
+      }
+    }
+
+    function handleSourceTypeChange(clearFields = true) {
+      const sourceType = document.getElementById('sourceType').value;
+      const recordGroup = document.getElementById('sourceRecordGroup');
+      const recordLabel = document.getElementById('sourceRecordLabel');
+      const dropdown = document.getElementById('sourceRecord');
+
+      if (sourceType === 'new') {
+        recordGroup.style.display = 'none';
+        dropdown.value = '';
+        dropdown.disabled = true;
+        if (clearFields) {
+          clearCustomerFields();
+        }
+        return;
+      }
+
+      recordGroup.style.display = 'block';
+      dropdown.disabled = false;
+      recordLabel.textContent = sourceType === 'enquiry_response'
+        ? 'Enquiry Record'
+        : 'Requested Quote';
+
+      renderRecordDropdown();
+
+      if (clearFields) {
+        clearCustomerFields();
+      }
+    }
+
+    function renderRecordDropdown() {
+      const sourceType = document.getElementById('sourceType').value;
+      const dropdown = document.getElementById('sourceRecord');
+      const hint = document.getElementById('dropdownHint');
+
+      if (sourceType === 'new') return;
+
+      const list = sourceType === 'enquiry_response' ? enquiryRecords : quoteRequestRecords;
+      const placeholderText = sourceType === 'enquiry_response'
+        ? '-- Select an enquiry --'
+        : '-- Select a requested quote --';
+
+      dropdown.innerHTML = `<option value="">${placeholderText}</option>`;
+
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.recordId;
+        opt.textContent = `${item.recordId} - ${item.name}`;
+        dropdown.appendChild(opt);
+      });
+
+      if (list.length === 0) {
+        hint.textContent = sourceType === 'enquiry_response'
+          ? 'No open enquiries found.'
+          : 'No requested quotes found.';
+      } else {
+        hint.textContent = sourceType === 'enquiry_response'
+          ? 'Pick an enquiry to auto-fill customer details and convert into a quote.'
+          : 'Pick a requested quote to price and send to the customer.';
+      }
+    }
+
+    function clearCustomerFields() {
+      document.getElementById('custName').value = '';
+      document.getElementById('custEmail').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custAddress').value = '';
+      const notesBox = document.getElementById('requestedNotesBox');
+      notesBox.textContent = '';
+      notesBox.style.display = 'none';
+    }
+
+    function populateCustomer() {
+      const sourceType = document.getElementById('sourceType').value;
+      const selectedId = document.getElementById('sourceRecord').value;
+      const list = sourceType === 'enquiry_response' ? enquiryRecords : quoteRequestRecords;
+      const match = list.find(item => item.recordId === selectedId);
+
+      if (!match) {
+        clearCustomerFields();
+        return;
+      }
+
+      document.getElementById('custName').value = match.name || '';
+      document.getElementById('custEmail').value = match.email || '';
+      document.getElementById('custPhone').value = match.phone || '';
+      document.getElementById('custAddress').value = match.address || '';
+
+      const notesBox = document.getElementById('requestedNotesBox');
+      const firstDesc = document.querySelector('#lineItems .desc');
+      if (match.notes) {
+        notesBox.textContent = `Customer details / requested work: ${match.notes}`;
+        notesBox.style.display = 'block';
+        if (firstDesc && !firstDesc.value.trim()) {
+          firstDesc.value = match.notes;
+        }
+      } else {
+        notesBox.textContent = '';
+        notesBox.style.display = 'none';
       }
     }
 
@@ -310,16 +477,6 @@
       document.getElementById('removeLastBtn').style.display = hasMultipleRows ? 'inline-block' : 'none';
     }
 
-    function populateCustomer() {
-      const selectedId = document.getElementById('enquiryId').value;
-      const match = enquiryList.find(e => e.enquiryId === selectedId);
-
-      document.getElementById('custName').value = match ? match.name : '';
-      document.getElementById('custEmail').value = match ? match.email : '';
-      document.getElementById('custPhone').value = match ? match.phone : '';
-      document.getElementById('custAddress').value = match ? match.address : '';
-    }
-
     function formatCurrency(num) {
       return Number.isInteger(num) ? `£${num}` : `£${num.toFixed(2)}`;
     }
@@ -341,6 +498,8 @@
     async function submitQuote() {
       const name = document.getElementById('custName').value.trim();
       const address = document.getElementById('custAddress').value.trim();
+      const sourceType = document.getElementById('sourceType').value;
+      const selectedRecordId = sourceType === 'new' ? '' : document.getElementById('sourceRecord').value;
 
       if (!name) {
         alert('Please enter a Customer Name.');
@@ -349,6 +508,11 @@
 
       if (!address) {
         alert('Please enter the Property Address / Postcode.');
+        return;
+      }
+
+      if (sourceType === 'enquiry_response' && !selectedRecordId) {
+        alert('Please select an Enquiry Record, or switch Type / Source to Quote Request or New.');
         return;
       }
 
@@ -380,7 +544,10 @@
 
       const formData = new URLSearchParams();
       formData.append('action', 'saveQuote');
-      formData.append('enquiryId', document.getElementById('enquiryId').value);
+      formData.append('sourceType', sourceType);
+      formData.append('sourceId', selectedRecordId);
+      formData.append('quoteId', sourceType === 'quote_request' ? selectedRecordId : '');
+      formData.append('enquiryId', sourceType === 'enquiry_response' ? selectedRecordId : '');
       formData.append('name', name);
       formData.append('email', document.getElementById('custEmail').value.trim());
       formData.append('phone', document.getElementById('custPhone').value.trim());
@@ -405,12 +572,13 @@
         if (result.result === 'success') {
           statusEl.textContent = `✅ Quote ${result.quoteId} saved & sent!`;
 
-          document.getElementById('enquiryId').value = '';
-          populateCustomer();
+          document.getElementById('sourceRecord').value = '';
+          clearCustomerFields();
           document.getElementById('jobDate').value = '';
           document.getElementById('lineItems').innerHTML = '';
           addRow();
           calculateTotal();
+          loadSourceRecords();
         } else {
           statusEl.style.color = '#b91c1c';
           statusEl.textContent = 'Error saving quote: ' + (result.message || result.error || 'Unknown error');
