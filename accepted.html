@@ -108,6 +108,109 @@ html, body {
     transform: scaleX(1);
 }
 
+/* MOBILE SECTION DROPDOWN (HIDDEN ON DESKTOP) */
+.mobile-nav-dropdown {
+    display: none;
+    position: relative;
+}
+
+.mobile-nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 6px;
+    padding: 0.42rem 0.8rem;
+    margin: 0;
+    color: #ffffff;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: normal;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-nav-trigger:hover,
+.mobile-nav-trigger[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.mobile-nav-chevron {
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.mobile-nav-trigger[aria-expanded="true"] .mobile-nav-chevron {
+    transform: rotate(180deg);
+}
+
+.mobile-nav-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: max-content;
+    min-width: 0;
+    background: rgba(16, 26, 20, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 7px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 150;
+}
+
+.mobile-nav-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.mobile-nav-option {
+    width: 100%;
+    text-align: left;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: normal;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.mobile-nav-option:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.mobile-nav-option.active {
+    background: rgba(61, 122, 71, 0.35);
+    color: #ffffff;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
@@ -267,8 +370,8 @@ h1 {
 
 @media (max-width: 600px) {
     .top-nav { padding: 0.8rem 1rem; }
-    .nav-links { align-items: flex-start; gap: 1rem; }
-    .nav-link { font-size: 0.95rem; white-space: nowrap; }
+    .nav-links { display: none; }
+    .mobile-nav-dropdown { display: block; }
     .confirm-box { padding: 2rem 1.4rem 1.75rem; }
     h1 { font-size: 1.75rem; }
 }
@@ -286,6 +389,27 @@ h1 {
         <a href="index.html#about" class="nav-link">About Us</a>
         <a href="index.html#quote" class="nav-link">Get a Quote</a>
     </nav>
+
+    <!-- Mobile Section Dropdown -->
+    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+        <button type="button"
+                class="mobile-nav-trigger"
+                id="mobileNavTrigger"
+                aria-expanded="false"
+                aria-controls="mobileNavMenu"
+                aria-label="Select page section">
+            <span id="mobileNavCurrentLabel">Home</span>
+            <svg class="mobile-nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </button>
+
+        <div class="mobile-nav-menu" id="mobileNavMenu" role="menu">
+            <button type="button" class="mobile-nav-option" role="menuitem" data-href="index.html#home" data-label="Home">Home</button>
+            <button type="button" class="mobile-nav-option" role="menuitem" data-href="index.html#about" data-label="About Us">About Us</button>
+            <button type="button" class="mobile-nav-option" role="menuitem" data-href="index.html#quote" data-label="Get a Quote">Get a Quote</button>
+        </div>
+    </div>
 
     <div class="nav-actions">
         <a href="index.html#enquiry"
@@ -337,12 +461,61 @@ h1 {
 </main>
 
 <script>
+/* MOBILE SECTION DROPDOWN LOGIC */
+const mobileNavDropdown = document.getElementById('mobileNavDropdown');
+const mobileNavTrigger = document.getElementById('mobileNavTrigger');
+const mobileNavMenu = document.getElementById('mobileNavMenu');
+const mobileNavCurrentLabel = document.getElementById('mobileNavCurrentLabel');
+const mobileNavOptions = document.querySelectorAll('.mobile-nav-option');
+
+function setMobileMenuOpen(open) {
+    mobileNavTrigger.setAttribute('aria-expanded', String(open));
+    mobileNavMenu.classList.toggle('is-open', open);
+}
+
+mobileNavTrigger.addEventListener('click', e => {
+    e.stopPropagation();
+    const isOpen = mobileNavTrigger.getAttribute('aria-expanded') === 'true';
+    setMobileMenuOpen(!isOpen);
+});
+
+mobileNavOptions.forEach(option => {
+    option.addEventListener('click', () => {
+        const dest = option.dataset.href;
+        mobileNavCurrentLabel.textContent = option.dataset.label || 'Home';
+        setMobileMenuOpen(false);
+        window.location.href = dest;
+    });
+});
+
+document.addEventListener('click', e => {
+    if (!mobileNavDropdown.contains(e.target)) {
+        setMobileMenuOpen(false);
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+    }
+});
+
+/* QUOTE CONFIRMATION LOGIC */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
 
 const params = new URLSearchParams(window.location.search);
 const action = (params.get('action') || '').toLowerCase();
 const jobId = (params.get('quoteId') || params.get('jobNo') || '').trim();
 const box = document.getElementById('statusBox');
+
+function escapeAndFormatLines(text) {
+    return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, '<br>');
+}
 
 function renderState({ iconType, heading, message, detailsHtml }) {
     const checkSvg = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -368,14 +541,19 @@ if (!jobId || (action !== 'accept' && action !== 'decline')) {
         .then(res => res.json())
         .then(data => {
             if (data.result === 'accepted') {
+                const formattedJobDetails = data.jobDetails
+                    ? escapeAndFormatLines(data.jobDetails)
+                    : 'Not specified';
+
                 renderState({
                     iconType: 'accepted',
                     heading: `Thank You, ${data.name}!`,
                     message: 'Your quote has been accepted. Chris has been notified and will be in touch shortly.',
                     detailsHtml: `
                         <strong>Job Reference:</strong> ${data.jobId}<br>
+                        <strong>Job Details:</strong><br>${formattedJobDetails}<br>
                         <strong>Total Price:</strong> ${data.jobPrice}<br>
-                        <strong>Proposed Date:</strong> ${data.jobDate || 'To be confirmed'}
+                        <strong>Confirmed Date:</strong> ${data.jobDate || 'To be confirmed'}
                     `
                 });
             } else if (data.result === 'declined') {
