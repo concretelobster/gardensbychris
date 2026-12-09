@@ -1197,6 +1197,18 @@ button:disabled {
                        placeholder="Property Address & Postcode (Required for quote)*"
                        required>
 
+                <div class="form-row">
+                    <input type="date"
+                           id="quoteDate"
+                           name="quoteDate"
+                           aria-label="Proposed Date (Optional)">
+
+                    <input type="time"
+                           id="quoteTime"
+                           name="quoteTime"
+                           aria-label="Proposed Time (Optional)">
+                </div>
+
                 <textarea
                     id="quoteNotes"
                     name="notes"
@@ -1588,6 +1600,8 @@ quoteForm.addEventListener('submit', e => {
     payload.append('email', document.getElementById('quoteEmail').value.trim());
     payload.append('phone', document.getElementById('quotePhone').value.trim());
     payload.append('address', document.getElementById('quoteAddress').value.trim());
+    payload.append('quoteDate', document.getElementById('quoteDate').value.trim());
+    payload.append('quoteTime', document.getElementById('quoteTime').value.trim());
     payload.append('notes', document.getElementById('quoteNotes').value.trim());
 
     fetch(SCRIPT_URL, {
@@ -1607,7 +1621,7 @@ quoteForm.addEventListener('submit', e => {
     })
     .finally(() => {
         quoteSubmitBtn.disabled = false;
-        quoteSubmitBtn.textContent = 'Submit Address for Quote';
+        quoteSubmitBtn.textContent = 'Request Quote';
     });
 });
 

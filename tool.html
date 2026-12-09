@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GBC Tools">
+  <meta name="theme-color" content="#23471e">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gardens by Chris - Business Tools</title>
+  <style>
+    :root {
+      --bg: #f2f6f2;
+      --card: #ffffff;
+      --card-muted: #f4f7f4;
+      --green: #2e5a27;
+      --green-dark: #21421c;
+      --green-soft: #e6f0e5;
+      --amber-soft: #fef6e4;
+      --amber-border: #f3d28b;
+      --amber-text: #8a5300;
+      --icon-tint: #d8f3d4;
+      --border: #dce4dc;
+      --text: #1c241d;
+      --muted: #5d6b5e;
+      --danger-bg: #fdecec;
+      --danger-text: #b91c1c;
+      --danger-border: #f5c2c2;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #ffffff;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(33, 66, 28, 0.16);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .btn-header {
+      background: rgba(216, 243, 212, 0.16);
+      color: var(--icon-tint);
+      border: 1px solid rgba(216, 243, 212, 0.34);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.2;
+    }
+
+    .btn-header:active {
+      transform: scale(0.97);
+      background: rgba(216, 243, 212, 0.26);
+    }
+
+    .btn-reset-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: var(--icon-tint);
+      text-shadow: 0 1px 2px rgba(20, 44, 17, 0.55);
+    }
+
+    #mobileBackBtn {
+      display: none;
+    }
+
+    .mobile-hub {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hub-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(24, 42, 22, 0.05);
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .hub-btn:active {
+      transform: scale(0.98);
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .hub-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .hub-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hub-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hub-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .tool-switcher-card {
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(24, 42, 22, 0.04);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .form-row-2 .form-group {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(46, 90, 39, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    input[readonly],
+    textarea[readonly] {
+      background: var(--card-muted);
+      color: #364237;
+    }
+
+    #quoteEnquiryDetails[readonly] {
+      background: #fafcfa;
+    }
+
+    select:disabled {
+      background: #eef1ee;
+      color: #7a867b;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .draft-pill {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tool-section {
+      display: none;
+      animation: fadeSlide 0.18s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #quoteCustomerFields,
+    #quoteEnquiryDetailsGroup,
+    #quoteScheduleCard,
+    #quoteMessageCard,
+    #jobStatusBanner,
+    #jobDetailsCard,
+    #invoiceNoteGroup {
+      display: none;
+    }
+
+    .status-banner {
+      background: var(--green-soft);
+      border: 1px solid #c4dcc1;
+      color: var(--green);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .line-item-card {
+      background: #fafcfa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 104px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .line-item-card input.desc {
+      padding: 10px 11px;
+      font-size: 15px;
+    }
+
+    .line-item-card input.price {
+      padding: 10px 10px;
+      font-size: 15px;
+      text-align: right;
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-small {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--green);
+      cursor: pointer;
+      background: var(--card);
+      color: var(--green);
+      flex: 1;
+      font-family: inherit;
+    }
+
+    .btn-small:active {
+      transform: scale(0.98);
+      background: var(--green-soft);
+    }
+
+    #removeLastBtn {
+      display: none;
+    }
+
+    .btn-remove {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .btn-remove:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    .total-bar {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--green-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--green);
+    }
+
+    .total-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .total-amount {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-draft {
+      background: var(--card);
+      color: var(--green);
+      border: 2px solid var(--green);
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      cursor: pointer;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .btn-draft:active:not(:disabled) {
+      transform: scale(0.99);
+      background: var(--green-soft);
+    }
+
+    .btn-draft:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #ffffff;
+      border: none;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 6px 16px rgba(33, 66, 28, 0.2);
+      font-family: inherit;
+    }
+
+    .btn-save:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-save:disabled {
+      background: #96ad93;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 14px;
+      font-weight: 700;
+      color: var(--green);
+      text-align: center;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    @media (max-width: 767px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .tool-switcher-card {
+        display: none;
+      }
+
+      body.mobile-hub-active .mobile-hub {
+        display: grid;
+      }
+
+      body.mobile-hub-active .tool-section {
+        display: none !important;
+      }
+
+      body:not(.mobile-hub-active) #mobileBackBtn {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="mobileBackBtn" class="btn-header" onclick="returnToMobileHub()">← Back</button>
+        <div class="app-logo">🌿</div>
+        <div>
+          <h1 class="app-title">GARDENS BY CHRIS</h1>
+          <p class="app-subtitle">Quote Creator, Paid Job Log &amp; Invoicing App</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header btn-reset-icon" onclick="resetCurrentTool()" title="Reset form" aria-label="Reset form">&#x1F504;</button>
+      </div>
+    </header>
+
+    <!-- Smartphone 3-Button Hub -->
+    <div id="mobileHub" class="mobile-hub" role="navigation" aria-label="Choose a Tool">
+      <button type="button" class="hub-btn" onclick="openMobileTool('quote_creator')">
+        <span class="hub-icon" aria-hidden="true">📝</span>
+        <span class="hub-text">
+          <span class="hub-title">Generate Quote</span>
+          <span class="hub-desc">Create &amp; send a quote from an enquiry, request, draft, or new customer</span>
+        </span>
+      </button>
+
+      <button type="button" class="hub-btn" onclick="openMobileTool('job_completion')">
+        <span class="hub-icon" aria-hidden="true">✅</span>
+        <span class="hub-text">
+          <span class="hub-title">Complete Paid</span>
+          <span class="hub-desc">Log a finished job as completed and already paid</span>
+        </span>
+      </button>
+
+      <button type="button" class="hub-btn" onclick="openMobileTool('send_invoice')">
+        <span class="hub-icon" aria-hidden="true">🧾</span>
+        <span class="hub-text">
+          <span class="hub-title">Send Invoice</span>
+          <span class="hub-desc">Mark a job completed and email an invoice to the customer</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Desktop tool switcher card with dropdown -->
+    <div class="card tool-switcher-card">
+      <div class="form-group">
+        <label for="toolSelect">Select Tool</label>
+        <select id="toolSelect" onchange="selectTool(this.value)">
+          <option value="quote_creator">Generate Quote</option>
+          <option value="job_completion">Complete Paid</option>
+          <option value="send_invoice">Send Invoice</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Internal state select driving Generate Quote, Complete Paid, and Send Invoice -->
+    <select id="activeTool" style="display:none;" aria-hidden="true" onchange="handleActiveToolChange()">
+      <option value="quote_creator">Generate Quote</option>
+      <option value="job_completion">Complete Paid</option>
+      <option value="send_invoice">Send Invoice</option>
+    </select>
+
+    <!-- ==================== 1. GENERATE QUOTE ==================== -->
+    <div id="quoteCreatorSection" class="tool-section">
+      <div class="card">
+        <div class="card-title">Customer &amp; Source</div>
+
+        <div class="form-group">
+          <label for="sourceType">Source</label>
+          <select id="sourceType" onchange="handleSourceTypeChange()">
+            <option value="enquiry_response">Enquiry Response</option>
+            <option value="quote_request">Web Quote Request</option>
+            <option value="draft">Drafts</option>
+            <option value="new">New</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="sourceRecordGroup">
+          <label for="sourceRecord" id="sourceRecordLabel">Enquiry ID</label>
+          <select id="sourceRecord" onchange="populateCustomer()">
+            <option value="">-- Select an Enquiry ID --</option>
+          </select>
+          <div class="hint" id="dropdownHint">Loading records from sheet...</div>
+          <div class="draft-pill" id="quoteDraftBadge">📝 Saved Draft loaded — finish pricing &amp; send when ready.</div>
+        </div>
+
+        <div id="quoteCustomerFields">
+          <div class="form-group">
+            <label for="custName">Customer Name *</label>
+            <input type="text" id="custName" placeholder="Enter customer name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="custEmail">Email Address</label>
+            <input type="email" id="custEmail" placeholder="customer@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="custPhone">Phone</label>
+            <input type="tel" id="custPhone" placeholder="07...">
+          </div>
+
+          <div class="form-group">
+            <label for="custAddress">Property Address / Postcode *</label>
+            <input type="text" id="custAddress" placeholder="Enter property address & postcode" required>
+          </div>
+
+          <div class="form-group" id="quoteEnquiryDetailsGroup">
+            <label for="quoteEnquiryDetails">Enquiry Details</label>
+            <textarea id="quoteEnquiryDetails" style="height: 110px;" readonly></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="quoteScheduleCard">
+        <div class="card-title">Schedule &amp; Work Items</div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="jobDate">Proposed Job Date</label>
+            <input type="date" id="jobDate">
+          </div>
+
+          <div class="form-group">
+            <label for="jobTime">Proposed Job Time</label>
+            <input type="time" id="jobTime">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Work Description &amp; Price (£)</label>
+          <div id="lineItems" class="items-list"></div>
+          <div class="row-controls">
+            <button type="button" class="btn-small" onclick="addRow()">+ Add Item</button>
+            <button type="button" class="btn-small" id="removeLastBtn" onclick="removeLastRow()">- Remove Last</button>
+          </div>
+        </div>
+
+        <div class="total-bar">
+          <span class="total-label">Quote Total</span>
+          <span class="total-amount" id="totalDisplay">£0.00</span>
+        </div>
+      </div>
+
+      <div class="card" id="quoteMessageCard">
+        <div class="form-group">
+          <label for="personalMessage">Personal Message to Customer (Optional)</label>
+          <textarea id="personalMessage" placeholder="Add a personal note, access notes, or extra details to include in the quote email..."></textarea>
+          <div class="hint">Included directly in the customer's quote email when sent.</div>
+        </div>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" id="saveQuoteDraftBtn" class="btn-draft" onclick="saveQuoteDraft(false)">Save Draft</button>
+        <button type="button" id="saveQuoteBtn" class="btn-save" onclick="submitQuote()">Send &amp; Save Quote</button>
+      </div>
+    </div>
+
+    <!-- ==================== 2 & 3. COMPLETE PAID / SEND INVOICE ==================== -->
+    <div id="jobInvoiceSection" class="tool-section">
+      <div class="card">
+        <div class="card-title">Job Selection</div>
+
+        <div class="form-group">
+          <label for="jobSelect">Job ID</label>
+          <select id="jobSelect" onchange="populateJobDetails()">
+            <option value="">-- Select a Job ID --</option>
+          </select>
+          <div class="hint" id="jobDropdownHint">Loading jobs from sheet...</div>
+        </div>
+
+        <div class="status-banner" id="jobStatusBanner"></div>
+      </div>
+
+      <div class="card" id="jobDetailsCard">
+        <div class="card-title">Logged Job Details</div>
+
+        <div class="form-group">
+          <label for="jobCustName">Name</label>
+          <input type="text" id="jobCustName" readonly placeholder="Auto-populated from job">
+        </div>
+
+        <div class="form-group">
+          <label for="jobCustEmail">Email</label>
+          <input type="email" id="jobCustEmail" readonly placeholder="Auto-populated from job">
+        </div>
+
+        <div class="form-group">
+          <label for="jobCustPhone">Phone</label>
+          <input type="text" id="jobCustPhone" readonly placeholder="Auto-populated from job">
+        </div>
+
+        <div class="form-group">
+          <label for="jobCustAddress">Address</label>
+          <input type="text" id="jobCustAddress" readonly placeholder="Auto-populated from job">
+        </div>
+
+        <div class="form-group">
+          <label for="jobDetailsText">Job Details</label>
+          <textarea id="jobDetailsText" readonly placeholder="Auto-populated from job"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="jobPriceText">Job Price</label>
+          <input type="text" id="jobPriceText" readonly placeholder="Auto-populated from job">
+        </div>
+
+        <div class="form-group">
+          <label for="jobBookedDateText">Booked Date</label>
+          <input type="text" id="jobBookedDateText" readonly placeholder="Auto-populated from job">
+        </div>
+      </div>
+
+      <div class="card" id="invoiceNoteGroup">
+        <div class="form-group">
+          <label for="invoiceNote">Invoice Note / Payment Details (Optional)</label>
+          <textarea id="invoiceNote" placeholder="Optional note or payment reference to include in the invoice email..."></textarea>
+          <div class="hint">Included in the customer invoice email when sending an invoice.</div>
+        </div>
+      </div>
+
+      <button type="button" id="jobActionBtn" class="btn-save" onclick="submitJobAction()">Log Job Paid &amp; Complete</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
+    const MOBILE_BREAKPOINT = 767;
+
+    let enquiryRecords = [];
+    let quoteRequestRecords = [];
+    let draftQuoteRecords = [];
+    let jobRecords = [];
+    let currentWorkingQuoteId = '';
+    let currentSourceRecordId = '';
+    let currentOriginSourceType = '';
+    let currentOriginEnquiryId = '';
+    let pendingPreselectId = '';
+    let hasExplicitUrlPreselect = false;
+    let enquiriesLoaded = false;
+    let jobsLoaded = false;
+
+    function isTruthyDraft(val) {
+      const s = String(val || '').trim().toLowerCase();
+      return s === 'true' || s === 'yes' || s === 'draft' || s === 'drafted' || s === '1' || /\(draft\)$/i.test(s);
+    }
+
+    function stripDraftSuffix(raw) {
+      return String(raw || '').replace(/\s*\(draft\)\s*$/i, '').trim();
+    }
+
+    function formatDraftQuoteLabel(rawId, isDraft) {
+      const base = stripDraftSuffix(rawId);
+      if (!base) return '';
+      return isDraft ? `${base} (Draft)` : base;
+    }
+
+    function isSmartphoneView() {
+      return window.innerWidth <= MOBILE_BREAKPOINT;
+    }
+
+    function setMobileHubVisible(showHub) {
+      if (showHub && isSmartphoneView()) {
+        document.body.classList.add('mobile-hub-active');
+      } else {
+        document.body.classList.remove('mobile-hub-active');
+      }
+    }
+
+    function openMobileTool(toolValue) {
+      document.body.classList.remove('mobile-hub-active');
+      selectTool(toolValue);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function returnToMobileHub() {
+      if (document.getElementById('activeTool').value === 'quote_creator') {
+        await saveQuoteDraft(true);
+      }
+
+      resetAllForms();
+      if (isSmartphoneView()) {
+        document.body.classList.add('mobile-hub-active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function normalizePrefixedId(raw, prefix) {
+      const cleaned = stripDraftSuffix(raw).toUpperCase();
+      if (!cleaned) return '';
+      const prefixRegex = new RegExp(`^GBC[-\\s]?${prefix}[-\\s]?|^${prefix}[-\\s]?`, 'i');
+      const digits = cleaned.replace(prefixRegex, '').replace(/\D+/g, '');
+      return digits ? `GBC-${prefix}${digits.padStart(3, '0')}` : cleaned;
+    }
+
+    function parseUrlPreselect() {
+      const params = new URLSearchParams(window.location.search);
+      const rawTool = (params.get('tool') || '').trim().toLowerCase();
+      const rawId = (params.get('quoteId') || params.get('enquiryId') || params.get('id') || '').trim();
+      const rawType = (params.get('type') || '').trim().toLowerCase();
+
+      if (rawTool === 'job_completion' || rawTool === 'completion' || rawTool === 'complete' || rawTool === 'complete_paid') {
+        document.getElementById('activeTool').value = 'job_completion';
+        hasExplicitUrlPreselect = true;
+      } else if (rawTool === 'send_invoice' || rawTool === 'invoice') {
+        document.getElementById('activeTool').value = 'send_invoice';
+        hasExplicitUrlPreselect = true;
+      } else if (rawTool === 'quote_creator' || rawTool === 'quote') {
+        document.getElementById('activeTool').value = 'quote_creator';
+        hasExplicitUrlPreselect = true;
+      }
+
+      if (!rawId) return;
+
+      hasExplicitUrlPreselect = true;
+      if (rawType === 'draft') {
+        document.getElementById('activeTool').value = 'quote_creator';
+        document.getElementById('sourceType').value = 'draft';
+        pendingPreselectId = normalizePrefixedId(rawId, 'QTE');
+      } else if (rawType === 'enquiry' || rawType === 'enquiry_response' || /^GBC[-\\s]?ENQ/i.test(rawId) || /^\d+$/.test(rawId)) {
+        document.getElementById('activeTool').value = 'quote_creator';
+        document.getElementById('sourceType').value = 'enquiry_response';
+        pendingPreselectId = normalizePrefixedId(rawId, 'ENQ');
+      } else if (rawType === 'quote' || rawType === 'quote_request' || /^GBC[-\\s]?(QTE|QUOTE)/i.test(rawId)) {
+        document.getElementById('activeTool').value = 'quote_creator';
+        document.getElementById('sourceType').value = 'quote_request';
+        pendingPreselectId = normalizePrefixedId(rawId, 'QTE');
+      }
+    }
+
+    window.onload = function () {
+      addRow();
+      parseUrlPreselect();
+      setMobileHubVisible(!hasExplicitUrlPreselect);
+      handleSourceTypeChange(false);
+      handleActiveToolChange(false);
+    };
+
+    window.addEventListener('resize', function () {
+      if (!isSmartphoneView()) {
+        document.body.classList.remove('mobile-hub-active');
+      }
+    });
+
+    function selectTool(toolValue) {
+      document.body.classList.remove('mobile-hub-active');
+      const select = document.getElementById('activeTool');
+      select.value = toolValue;
+      handleActiveToolChange(true);
+    }
+
+    function syncToolSelect(toolValue) {
+      const toolSelect = document.getElementById('toolSelect');
+      if (toolSelect && toolSelect.value !== toolValue) {
+        toolSelect.value = toolValue;
+      }
+    }
+
+    function resetQuoteForm() {
+      currentWorkingQuoteId = '';
+      currentSourceRecordId = '';
+      currentOriginSourceType = '';
+      currentOriginEnquiryId = '';
+      document.getElementById('sourceType').value = 'enquiry_response';
+      document.getElementById('sourceRecord').value = '';
+      clearCustomerFields();
+      handleSourceTypeChange(false);
+      document.getElementById('jobDate').value = '';
+      document.getElementById('jobTime').value = '';
+      document.getElementById('personalMessage').value = '';
+      document.getElementById('lineItems').innerHTML = '';
+      addRow();
+      calculateTotal();
+    }
+
+    function resetJobInvoiceForm() {
+      document.getElementById('jobSelect').value = '';
+      clearJobFields();
+    }
+
+    function resetAllForms() {
+      document.getElementById('status').textContent = '';
+      resetQuoteForm();
+      resetJobInvoiceForm();
+    }
+
+    function resetCurrentTool() {
+      const tool = document.getElementById('activeTool').value;
+      document.getElementById('status').textContent = '';
+      if (tool === 'quote_creator') {
+        resetQuoteForm();
+      } else {
+        resetJobInvoiceForm();
+      }
+    }
+
+    function handleActiveToolChange(clearStatus = true) {
+      const tool = document.getElementById('activeTool').value;
+      syncToolSelect(tool);
+
+      const quoteSection = document.getElementById('quoteCreatorSection');
+      const jobSection = document.getElementById('jobInvoiceSection');
+      const jobActionBtn = document.getElementById('jobActionBtn');
+
+      if (clearStatus) {
+        document.getElementById('status').textContent = '';
+      }
+
+      if (tool === 'quote_creator') {
+        quoteSection.style.display = 'block';
+        jobSection.style.display = 'none';
+        updateQuotePanelsVisibility();
+        if (!enquiriesLoaded) {
+          loadSourceRecords();
+        }
+      } else {
+        quoteSection.style.display = 'none';
+        jobSection.style.display = 'block';
+        jobActionBtn.textContent = tool === 'send_invoice'
+          ? 'Complete Job & Send Invoice'
+          : 'Log Job Paid & Complete';
+
+        updateJobPanelsVisibility();
+
+        if (!jobsLoaded) {
+          loadJobs();
+        } else {
+          clearJobFields();
+          document.getElementById('jobSelect').value = '';
+          renderJobDropdown();
+        }
+      }
+    }
+
+    // ==================== QUOTE CREATOR & DRAFT ====================
+    function updateQuotePanelsVisibility() {
+      const sourceType = document.getElementById('sourceType').value;
+      const selectedRecordId = document.getElementById('sourceRecord').value;
+      const recordGroup = document.getElementById('sourceRecordGroup');
+      const customerFields = document.getElementById('quoteCustomerFields');
+      const scheduleCard = document.getElementById('quoteScheduleCard');
+      const messageCard = document.getElementById('quoteMessageCard');
+
+      if (sourceType === 'new') {
+        recordGroup.style.display = 'none';
+        customerFields.style.display = 'block';
+        scheduleCard.style.display = 'block';
+        messageCard.style.display = 'block';
+        return;
+      }
+
+      recordGroup.style.display = 'block';
+      const showDetails = Boolean(selectedRecordId);
+      customerFields.style.display = showDetails ? 'block' : 'none';
+      scheduleCard.style.display = showDetails ? 'block' : 'none';
+      messageCard.style.display = showDetails ? 'block' : 'none';
+    }
+
+    function parseSavedLinesIntoRows(jobDetailsText) {
+      const container = document.getElementById('lineItems');
+      container.innerHTML = '';
+
+      const rawLines = String(jobDetailsText || '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (rawLines.length === 0) {
+        addRow();
+        calculateTotal();
+        return;
+      }
+
+      rawLines.forEach(line => {
+        const match = line.match(/^(.*?)\s*\(£(\d+(?:\.\d{1,2})?)\)\s*$/);
+        addRow();
+        const lastRow = container.lastElementChild;
+        if (match) {
+          lastRow.querySelector('.desc').value = match[1].trim();
+          lastRow.querySelector('.price').value = parseFloat(match[2]).toFixed(2);
+        } else {
+          lastRow.querySelector('.desc').value = line;
+        }
+      });
+
+      calculateTotal();
+    }
+
+    function applyDateTimeInputsFromSheet(dateStr) {
+      const cleaned = String(dateStr || '').trim();
+      const dateInput = document.getElementById('jobDate');
+      const timeInput = document.getElementById('jobTime');
+      dateInput.value = '';
+      timeInput.value = '';
+
+      if (!cleaned) return;
+
+      const isoMatch = cleaned.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s]+(\d{2}:\d{2}))?/);
+      if (isoMatch) {
+        dateInput.value = isoMatch[1];
+        if (isoMatch[2]) timeInput.value = isoMatch[2];
+        return;
+      }
+
+      const ukMatch = cleaned.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[T\s]+(\d{1,2}:\d{2}))?/);
+      if (ukMatch) {
+        dateInput.value = `${ukMatch[3]}-${ukMatch[2].padStart(2, '0')}-${ukMatch[1].padStart(2, '0')}`;
+        if (ukMatch[4]) timeInput.value = ukMatch[4].padStart(5, '0');
+        return;
+      }
+
+      const timeMatch = cleaned.match(/\b(\d{1,2}:\d{2})\b/);
+      if (timeMatch) {
+        timeInput.value = timeMatch[1].padStart(5, '0');
+      }
+    }
+
+    function inferBackendSourceTypeFromLabel(sourceLabel, enquiryId, quoteId) {
+      const lbl = String(sourceLabel || '').trim().toLowerCase();
+      if (lbl.includes('enquiry')) return 'enquiry_response';
+      if (lbl.includes('request')) return 'quote_request';
+      if (lbl === 'new') return 'new';
+      if (normalizePrefixedId(enquiryId || '', 'ENQ')) return 'enquiry_response';
+      if (normalizePrefixedId(quoteId || '', 'QTE')) return 'quote_request';
+      return 'new';
+    }
+
+    async function loadSourceRecords() {
+      const hint = document.getElementById('dropdownHint');
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getEnquiries`);
+        const data = await res.json();
+
+        if (data.result === 'success') {
+          enquiriesLoaded = true;
+          const allItems = Array.isArray(data.enquiries) ? data.enquiries : [];
+
+          enquiryRecords = allItems
+            .filter(item => item.type === 'enquiry' || /^GBC[-\\s]?ENQ/i.test(item.id || item.enquiryId || ''))
+            .map(item => ({
+              ...item,
+              recordId: normalizePrefixedId(item.id || item.enquiryId, 'ENQ'),
+              linkedQuoteId: normalizePrefixedId(item.quoteId || '', 'QTE'),
+              isDraft: isTruthyDraft(item.isDraft || item.draft || item.status || item.quoteId)
+            }))
+            .filter(item => item.recordId && item.name && !item.linkedQuoteId && !item.isDraft);
+
+          quoteRequestRecords = allItems
+            .filter(item => item.type === 'quote' || /^GBC[-\\s]?(QTE|QUOTE)/i.test(item.id || item.quoteId || ''))
+            .map(item => ({
+              ...item,
+              recordId: normalizePrefixedId(item.id || item.quoteId, 'QTE'),
+              linkedQuoteId: normalizePrefixedId(item.quoteId || item.id, 'QTE'),
+              isDraft: isTruthyDraft(item.isDraft || item.draft || item.status || item.id || item.quoteId)
+            }))
+            .filter(item => item.recordId && item.name && !item.isDraft);
+
+          const draftMap = new Map();
+          allItems
+            .filter(item => {
+              const isDraftItem = isTruthyDraft(item.isDraft || item.draft || item.status || item.quoteId || item.id);
+              const qteId = normalizePrefixedId(item.quoteId || item.id || '', 'QTE');
+              return isDraftItem && Boolean(qteId);
+            })
+            .forEach(item => {
+              const qteId = normalizePrefixedId(item.quoteId || item.id, 'QTE');
+              const enqId = normalizePrefixedId(item.enquiryId || '', 'ENQ');
+              const normalized = {
+                ...item,
+                recordId: qteId,
+                linkedQuoteId: qteId,
+                enquiryId: enqId,
+                originSourceType: inferBackendSourceTypeFromLabel(item.sourceLabel, enqId, qteId),
+                isDraft: true
+              };
+              const existing = draftMap.get(qteId);
+              const isPreferredDraftRow = item.type === 'draft' || item.type === 'quote';
+              if (!existing || isPreferredDraftRow) {
+                draftMap.set(qteId, normalized);
+              }
+            });
+
+          draftQuoteRecords = Array.from(draftMap.values());
+
+          renderRecordDropdown();
+
+          if (pendingPreselectId) {
+            const dropdown = document.getElementById('sourceRecord');
+            if (Array.from(dropdown.options).some(opt => opt.value === pendingPreselectId)) {
+              dropdown.value = pendingPreselectId;
+              populateCustomer();
+            }
+            pendingPreselectId = '';
+          }
+
+          updateQuotePanelsVisibility();
+        } else {
+          enquiriesLoaded = true;
+          hint.textContent = 'Could not load records. Switch Source to New to enter details manually.';
+          updateQuotePanelsVisibility();
+        }
+      } catch (err) {
+        console.error(err);
+        enquiriesLoaded = true;
+        hint.textContent = 'Connection error loading records.';
+        updateQuotePanelsVisibility();
+      }
+    }
+
+    function handleSourceTypeChange(clearFields = true) {
+      const sourceType = document.getElementById('sourceType').value;
+      const recordLabel = document.getElementById('sourceRecordLabel');
+      const dropdown = document.getElementById('sourceRecord');
+
+      if (sourceType === 'new') {
+        dropdown.value = '';
+        dropdown.disabled = true;
+        if (clearFields) clearCustomerFields();
+        updateQuotePanelsVisibility();
+        return;
+      }
+
+      dropdown.disabled = false;
+      if (sourceType === 'enquiry_response') {
+        recordLabel.textContent = 'Enquiry ID';
+      } else if (sourceType === 'draft') {
+        recordLabel.textContent = 'Draft Quote';
+      } else {
+        recordLabel.textContent = 'Quote ID';
+      }
+
+      renderRecordDropdown();
+      if (clearFields) clearCustomerFields();
+      updateQuotePanelsVisibility();
+    }
+
+    function renderRecordDropdown() {
+      const sourceType = document.getElementById('sourceType').value;
+      const dropdown = document.getElementById('sourceRecord');
+      const hint = document.getElementById('dropdownHint');
+
+      if (sourceType === 'new') return;
+
+      let list = [];
+      let placeholderText = '-- Select a Record --';
+
+      if (sourceType === 'enquiry_response') {
+        list = enquiryRecords;
+        placeholderText = '-- Select an Enquiry ID --';
+      } else if (sourceType === 'draft') {
+        list = draftQuoteRecords;
+        placeholderText = '-- Select a Saved Draft --';
+      } else {
+        list = quoteRequestRecords;
+        placeholderText = '-- Select a Quote ID --';
+      }
+
+      dropdown.innerHTML = `<option value="">${placeholderText}</option>`;
+
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.recordId;
+        if (sourceType === 'draft') {
+          const refText = item.enquiryId ? `${item.recordId} (${item.enquiryId})` : item.recordId;
+          opt.textContent = `📝 ${refText} - ${item.name}`;
+        } else {
+          opt.textContent = `${item.recordId} - ${item.name}`;
+        }
+        dropdown.appendChild(opt);
+      });
+
+      if (!enquiriesLoaded) {
+        hint.textContent = 'Loading records from sheet...';
+      } else if (list.length === 0) {
+        if (sourceType === 'enquiry_response') {
+          hint.textContent = 'No open enquiries found.';
+        } else if (sourceType === 'draft') {
+          hint.textContent = 'No saved quote drafts found.';
+        } else {
+          hint.textContent = 'No requested quotes found.';
+        }
+      } else {
+        if (sourceType === 'enquiry_response') {
+          hint.textContent = 'Pick an Enquiry ID to reveal and auto-fill details.';
+        } else if (sourceType === 'draft') {
+          hint.textContent = 'Pick a saved draft to continue editing or send.';
+        } else {
+          hint.textContent = 'Pick a Quote ID to reveal and auto-fill details from quotes.';
+        }
+      }
+    }
+
+    function clearCustomerFields() {
+      currentWorkingQuoteId = '';
+      currentSourceRecordId = '';
+      currentOriginSourceType = '';
+      currentOriginEnquiryId = '';
+      document.getElementById('custName').value = '';
+      document.getElementById('custEmail').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custAddress').value = '';
+      document.getElementById('quoteEnquiryDetails').value = '';
+      document.getElementById('quoteEnquiryDetailsGroup').style.display = 'none';
+      document.getElementById('quoteDraftBadge').style.display = 'none';
+    }
+
+    function populateCustomer() {
+      const sourceType = document.getElementById('sourceType').value;
+      const selectedId = document.getElementById('sourceRecord').value;
+
+      let list = enquiryRecords;
+      if (sourceType === 'draft') list = draftQuoteRecords;
+      else if (sourceType === 'quote_request') list = quoteRequestRecords;
+
+      const match = list.find(item => item.recordId === selectedId);
+
+      if (!match) {
+        clearCustomerFields();
+        updateQuotePanelsVisibility();
+        return;
+      }
+
+      currentSourceRecordId = match.recordId;
+      currentWorkingQuoteId = normalizePrefixedId(match.linkedQuoteId || (sourceType !== 'enquiry_response' ? match.recordId : ''), 'QTE');
+      currentOriginSourceType = sourceType === 'draft'
+        ? (match.originSourceType || 'new')
+        : sourceType;
+      currentOriginEnquiryId = sourceType === 'enquiry_response'
+        ? match.recordId
+        : normalizePrefixedId(match.enquiryId || '', 'ENQ');
+
+      document.getElementById('custName').value = match.name || '';
+      document.getElementById('custEmail').value = match.email || '';
+      document.getElementById('custPhone').value = match.phone || '';
+      document.getElementById('custAddress').value = match.address || '';
+
+      const detailsGroup = document.getElementById('quoteEnquiryDetailsGroup');
+      const detailsInput = document.getElementById('quoteEnquiryDetails');
+      if (match.notes) {
+        detailsInput.value = match.notes;
+        detailsGroup.style.display = 'block';
+      } else {
+        detailsInput.value = '';
+        detailsGroup.style.display = 'none';
+      }
+
+      applyDateTimeInputsFromSheet(match.jobDate || '');
+      document.getElementById('personalMessage').value = match.personalMessage || '';
+      if (match.jobDetails) {
+        parseSavedLinesIntoRows(match.jobDetails);
+      } else {
+        document.getElementById('lineItems').innerHTML = '';
+        addRow();
+        calculateTotal();
+      }
+
+      document.getElementById('quoteDraftBadge').style.display = match.isDraft ? 'block' : 'none';
+      updateQuotePanelsVisibility();
+    }
+
+    function addRow() {
+      const container = document.getElementById('lineItems');
+      const rowCount = container.children.length + 1;
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'line-item-card';
+
+      itemDiv.innerHTML = `
+        <input type="text" class="desc" placeholder="Item ${rowCount} description...">
+        <input type="number" class="price" step="0.01" min="0" inputmode="decimal" placeholder="0.00" oninput="calculateTotal()">
+        <button type="button" class="btn-remove" onclick="removeSpecificRow(this)" title="Remove item">&times;</button>
+      `;
+
+      container.appendChild(itemDiv);
+      updateRowControls();
+    }
+
+    function removeSpecificRow(btn) {
+      const container = document.getElementById('lineItems');
+      if (container.children.length <= 1) return;
+      btn.closest('.line-item-card').remove();
+      updateRowControls();
+      calculateTotal();
+    }
+
+    function removeLastRow() {
+      const container = document.getElementById('lineItems');
+      if (container.children.length <= 1) return;
+      container.removeChild(container.lastElementChild);
+      updateRowControls();
+      calculateTotal();
+    }
+
+    function updateRowControls() {
+      const items = document.getElementById('lineItems').querySelectorAll('.line-item-card');
+      items.forEach((item, index) => {
+        item.querySelector('.desc').placeholder = `Item ${index + 1} description...`;
+        item.querySelector('.btn-remove').disabled = (index === 0);
+      });
+      document.getElementById('removeLastBtn').style.display = items.length > 1 ? 'inline-block' : 'none';
+    }
+
+    function formatCurrency(num) {
+      return Number.isInteger(num) ? `£${num}` : `£${num.toFixed(2)}`;
+    }
+
+    function calculateTotal() {
+      let total = 0;
+      document.querySelectorAll('.price').forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) total += val;
+      });
+      document.getElementById('totalDisplay').textContent = '£' + total.toFixed(2);
+      return total;
+    }
+
+    function collectQuotePayload(isDraft) {
+      const sourceType = document.getElementById('sourceType').value;
+      const dropdownVal = sourceType === 'new' ? '' : document.getElementById('sourceRecord').value;
+
+      let effectiveSourceType = sourceType;
+      if (sourceType === 'draft') {
+        effectiveSourceType = currentOriginSourceType || (currentOriginEnquiryId ? 'enquiry_response' : 'new');
+      }
+
+      const activeSourceId = effectiveSourceType === 'enquiry_response'
+        ? (currentOriginEnquiryId || (sourceType === 'enquiry_response' ? dropdownVal : ''))
+        : (dropdownVal || currentSourceRecordId || '');
+
+      const descs = document.querySelectorAll('.desc');
+      const prices = document.querySelectorAll('.price');
+      const validLines = [];
+
+      for (let i = 0; i < descs.length; i++) {
+        const d = descs[i].value.trim();
+        const p = parseFloat(prices[i].value);
+        if (d) {
+          validLines.push(!isNaN(p) ? `${d} (${formatCurrency(p)})` : d);
+        }
+      }
+
+      const rawDate = document.getElementById('jobDate').value.trim();
+      const rawTime = document.getElementById('jobTime').value.trim();
+      let formattedDate = '';
+      if (rawDate) {
+        const [yyyy, mm, dd] = rawDate.split('-');
+        formattedDate = `${dd}/${mm}/${yyyy}`;
+      }
+      const combinedDateTime = formattedDate
+        ? (rawTime ? `${formattedDate} ${rawTime}` : formattedDate)
+        : rawTime;
+
+      const totalNum = calculateTotal();
+      const rawQuoteId = currentWorkingQuoteId || (effectiveSourceType === 'quote_request' ? activeSourceId : '');
+      const cleanQuoteId = normalizePrefixedId(rawQuoteId, 'QTE');
+
+      const formData = new URLSearchParams();
+      formData.append('action', isDraft ? 'saveQuoteDraft' : 'saveQuote');
+      formData.append('isDraft', isDraft ? 'Yes' : 'No');
+      formData.append('quoteStatus', isDraft ? 'Drafted' : 'Sent');
+      formData.append('sourceType', effectiveSourceType);
+      formData.append('sourceId', activeSourceId);
+      formData.append('quoteId', cleanQuoteId);
+      formData.append('enquiryId', effectiveSourceType === 'enquiry_response' ? activeSourceId : '');
+      formData.append('name', document.getElementById('custName').value.trim());
+      formData.append('email', document.getElementById('custEmail').value.trim());
+      formData.append('phone', document.getElementById('custPhone').value.trim());
+      formData.append('address', document.getElementById('custAddress').value.trim());
+      formData.append('jobDate', combinedDateTime);
+      formData.append('jobTime', rawTime);
+      formData.append('quoteDate', formattedDate);
+      formData.append('quoteTime', rawTime);
+      formData.append('jobDetails', validLines.join('\n'));
+      formData.append('jobPrice', formatCurrency(totalNum));
+      formData.append('personalMessage', document.getElementById('personalMessage').value.trim());
+
+      return { formData, validLines, selectedRecordId: dropdownVal, sourceType };
+    }
+
+    function hasAnyQuoteDraftContent() {
+      const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const jobDate = document.getElementById('jobDate').value.trim();
+      const jobTime = document.getElementById('jobTime').value.trim();
+      const msg = document.getElementById('personalMessage').value.trim();
+      const hasLine = Array.from(document.querySelectorAll('.desc')).some(el => el.value.trim() !== '');
+      const hasPrice = Array.from(document.querySelectorAll('.price')).some(el => parseFloat(el.value) > 0);
+      return Boolean(name || address || jobDate || jobTime || msg || hasLine || hasPrice);
+    }
+
+    async function saveQuoteDraft(silentAutoSave = false) {
+      const { formData, selectedRecordId, sourceType } = collectQuotePayload(true);
+      const name = document.getElementById('custName').value.trim();
+
+      if (!name && !selectedRecordId && !hasAnyQuoteDraftContent()) return false;
+
+      if (!name && !silentAutoSave) {
+        alert('Please enter at least a Customer Name before saving a draft.');
+        return false;
+      }
+
+      const draftBtn = document.getElementById('saveQuoteDraftBtn');
+      const statusEl = document.getElementById('status');
+
+      if (!silentAutoSave) {
+        draftBtn.disabled = true;
+        statusEl.style.color = '#2e5a27';
+        statusEl.textContent = 'Saving quote draft...';
+      }
+
+      try {
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: formData });
+        const result = await res.json();
+
+        if (result.result === 'success') {
+          const cleanId = normalizePrefixedId(result.quoteId || '', 'QTE');
+          if (cleanId) currentWorkingQuoteId = cleanId;
+          if (!silentAutoSave) {
+            const labelRef = result.quoteIdDisplay || formatDraftQuoteLabel(cleanId, true);
+            statusEl.textContent = `📝 Draft saved${labelRef ? ` (${labelRef})` : ''} — not sent to customer yet.`;
+            document.getElementById('quoteDraftBadge').style.display = 'block';
+            await loadSourceRecords();
+            const targetDropdownVal = sourceType === 'draft' ? cleanId : selectedRecordId;
+            if (targetDropdownVal && sourceType !== 'new') {
+              const dropdown = document.getElementById('sourceRecord');
+              if (Array.from(dropdown.options).some(o => o.value === targetDropdownVal)) {
+                dropdown.value = targetDropdownVal;
+              }
+            }
+          }
+          return true;
+        }
+
+        if (!silentAutoSave) {
+          statusEl.style.color = '#b91c1c';
+          statusEl.textContent = 'Error saving draft: ' + (result.message || result.error || 'Unknown error');
+        }
+        return false;
+      } catch (err) {
+        console.error(err);
+        if (!silentAutoSave) {
+          statusEl.style.color = '#b91c1c';
+          statusEl.textContent = 'Network error saving draft. Please try again.';
+        }
+        return false;
+      } finally {
+        if (!silentAutoSave) draftBtn.disabled = false;
+      }
+    }
+
+    async function submitQuote() {
+      const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const sourceType = document.getElementById('sourceType').value;
+      const selectedRecordId = sourceType === 'new' ? '' : document.getElementById('sourceRecord').value;
+
+      if (sourceType === 'enquiry_response' && !selectedRecordId) {
+        alert('Please select an Enquiry ID, or switch Source to Drafts, Quote Request, or New.');
+        return;
+      }
+      if (sourceType === 'quote_request' && !selectedRecordId) {
+        alert('Please select a Quote ID, or switch Source to Drafts, Enquiry Response, or New.');
+        return;
+      }
+      if (sourceType === 'draft' && !selectedRecordId && !currentWorkingQuoteId) {
+        alert('Please select a Saved Draft first.');
+        return;
+      }
+      if (!name) {
+        alert('Please enter a Customer Name.');
+        return;
+      }
+      if (!address) {
+        alert('Please enter the Property Address / Postcode.');
+        return;
+      }
+
+      const { formData, validLines } = collectQuotePayload(false);
+      if (validLines.length === 0) {
+        alert('Please enter at least one work description.');
+        return;
+      }
+
+      const btn = document.getElementById('saveQuoteBtn');
+      const statusEl = document.getElementById('status');
+      btn.disabled = true;
+      statusEl.style.color = '#2e5a27';
+      statusEl.textContent = 'Saving & sending quote...';
+
+      try {
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: formData });
+        const result = await res.json();
+
+        if (result.result === 'success') {
+          statusEl.textContent = `✅ Quote ${stripDraftSuffix(result.quoteId)} saved & sent!`;
+          resetQuoteForm();
+          jobsLoaded = false;
+          await loadSourceRecords();
+        } else {
+          statusEl.style.color = '#b91c1c';
+          statusEl.textContent = 'Error saving quote: ' + (result.message || result.error || 'Unknown error');
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.style.color = '#b91c1c';
+        statusEl.textContent = 'Network error saving quote. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ==================== COMPLETE PAID & INVOICE ====================
+    function updateJobPanelsVisibility() {
+      const selectedId = document.getElementById('jobSelect').value;
+      const activeTool = document.getElementById('activeTool').value;
+      const hasSelection = Boolean(selectedId);
+
+      document.getElementById('jobDetailsCard').style.display = hasSelection ? 'block' : 'none';
+      document.getElementById('invoiceNoteGroup').style.display =
+        (hasSelection && activeTool === 'send_invoice') ? 'block' : 'none';
+    }
+
+    async function loadJobs() {
+      const hint = document.getElementById('jobDropdownHint');
+      const select = document.getElementById('jobSelect');
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getJobs`);
+        const data = await res.json();
+
+        if (data.result === 'success' && Array.isArray(data.jobs)) {
+          jobsLoaded = true;
+          jobRecords = data.jobs
+            .map(job => ({
+              jobId: String(job.jobId || job.id || '').trim(),
+              name: String(job.name || '').trim(),
+              email: String(job.email || '').trim(),
+              phone: String(job.phone || '').trim(),
+              address: String(job.address || '').trim(),
+              jobDetails: String(job.jobDetails || job.details || '').trim(),
+              jobPrice: String(job.jobPrice || job.price || '').trim(),
+              bookedDate: String(job.bookedDate || job.date || '').trim(),
+              jobStatus: String(job.jobStatus || job.status || '').trim(),
+              paymentStatus: String(job.paymentStatus || '').trim()
+            }))
+            .filter(job => job.jobId);
+
+          renderJobDropdown();
+        } else {
+          hint.textContent = 'Could not load jobs from sheet.';
+        }
+      } catch (err) {
+        console.error(err);
+        hint.textContent = 'Connection error loading jobs.';
+      } finally {
+        select.disabled = false;
+      }
+    }
+
+    function isJobEligibleForAction(job) {
+      const jobStatus = String(job.jobStatus || '').trim().toLowerCase();
+      const paymentStatus = String(job.paymentStatus || '').trim().toLowerCase();
+      if (jobStatus === 'completed') return false;
+      if (paymentStatus === 'invoice sent' || paymentStatus === 'paid') return false;
+      return true;
+    }
+
+    function renderJobDropdown() {
+      const select = document.getElementById('jobSelect');
+      const hint = document.getElementById('jobDropdownHint');
+      const eligibleJobs = jobRecords.filter(isJobEligibleForAction);
+
+      select.innerHTML = '<option value="">-- Select a Job ID --</option>';
+
+      eligibleJobs.forEach(job => {
+        const opt = document.createElement('option');
+        opt.value = job.jobId;
+        opt.textContent = job.name ? `${job.jobId} - ${job.name}` : job.jobId;
+        select.appendChild(opt);
+      });
+
+      hint.textContent = eligibleJobs.length === 0
+        ? 'No open jobs remaining (completed, invoiced, or paid jobs are hidden).'
+        : 'Select a Job ID to auto-fill customer and job details.';
+    }
+
+    function clearJobFields() {
+      document.getElementById('jobCustName').value = '';
+      document.getElementById('jobCustEmail').value = '';
+      document.getElementById('jobCustPhone').value = '';
+      document.getElementById('jobCustAddress').value = '';
+      document.getElementById('jobDetailsText').value = '';
+      document.getElementById('jobPriceText').value = '';
+      document.getElementById('jobBookedDateText').value = '';
+      document.getElementById('invoiceNote').value = '';
+
+      const banner = document.getElementById('jobStatusBanner');
+      banner.style.display = 'none';
+      banner.textContent = '';
+
+      updateJobPanelsVisibility();
+    }
+
+    function populateJobDetails() {
+      const selectedId = document.getElementById('jobSelect').value;
+      const match = jobRecords.find(job => job.jobId === selectedId);
+
+      if (!match) {
+        clearJobFields();
+        return;
+      }
+
+      document.getElementById('jobCustName').value = match.name;
+      document.getElementById('jobCustEmail').value = match.email;
+      document.getElementById('jobCustPhone').value = match.phone;
+      document.getElementById('jobCustAddress').value = match.address;
+      document.getElementById('jobDetailsText').value = match.jobDetails;
+      document.getElementById('jobPriceText').value = match.jobPrice;
+      document.getElementById('jobBookedDateText').value = match.bookedDate;
+
+      const banner = document.getElementById('jobStatusBanner');
+      if (match.jobStatus || match.paymentStatus) {
+        banner.textContent = `Current Sheet Status — Job: ${match.jobStatus || 'N/A'} | Payment: ${match.paymentStatus || 'N/A'}`;
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+
+      updateJobPanelsVisibility();
+    }
+
+    async function submitJobAction() {
+      const activeTool = document.getElementById('activeTool').value;
+      const isInvoice = activeTool === 'send_invoice';
+      const jobId = document.getElementById('jobSelect').value.trim();
+      const email = document.getElementById('jobCustEmail').value.trim();
+      const name = document.getElementById('jobCustName').value.trim();
+      const statusEl = document.getElementById('status');
+      const btn = document.getElementById('jobActionBtn');
+
+      if (!jobId) {
+        alert('Please select a Job ID first.');
+        return;
+      }
+
+      if (isInvoice && !email) {
+        alert('This job does not have an email address on file to send an invoice to.');
+        return;
+      }
+
+      const payload = new URLSearchParams();
+      payload.append('jobId', jobId);
+      payload.append('name', name);
+      payload.append('email', email);
+      payload.append('phone', document.getElementById('jobCustPhone').value.trim());
+      payload.append('address', document.getElementById('jobCustAddress').value.trim());
+      payload.append('jobDetails', document.getElementById('jobDetailsText').value);
+      payload.append('jobPrice', document.getElementById('jobPriceText').value.trim());
+      payload.append('bookedDate', document.getElementById('jobBookedDateText').value.trim());
+      payload.append('jobStatus', 'Completed');
+
+      if (isInvoice) {
+        payload.append('action', 'sendInvoice');
+        payload.append('paymentStatus', 'Invoice Sent');
+        payload.append('invoiceNote', document.getElementById('invoiceNote').value.trim());
+      } else {
+        payload.append('action', 'completeJob');
+        payload.append('paymentStatus', 'Paid');
+      }
+
+      btn.disabled = true;
+      statusEl.style.color = '#2e5a27';
+      statusEl.textContent = isInvoice
+        ? 'Completing job & sending invoice...'
+        : 'Logging job as paid & completed...';
+
+      try {
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result.result === 'success') {
+          statusEl.textContent = isInvoice
+            ? `✅ Job ${jobId} completed & invoice sent (Invoice Sent)!`
+            : `✅ ${jobId} logged as Paid & Completed!`;
+          resetJobInvoiceForm();
+          await loadJobs();
+        } else {
+          statusEl.style.color = '#b91c1c';
+          statusEl.textContent = 'Error: ' + (result.message || result.error || 'Could not update job.');
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.style.color = '#b91c1c';
+        statusEl.textContent = 'Network error updating job. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+</html>

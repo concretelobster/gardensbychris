@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gardens by Chris - Staff Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f6f4;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Top Bar -->
+  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-700/80 p-2 rounded-xl">
+          <i data-lucide="hard-hat" class="w-5 h-5 text-emerald-200"></i>
+        </div>
+        <h1 class="font-bold text-base sm:text-lg leading-tight">Gardens by Chris - Staff Portal</h1>
+      </div>
+
+      <button id="lockBtn" onclick="lockStaffSheet()" class="hidden bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span>Lock</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Worker Sheet -->
+  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+    <!-- Staff Selector + Password Gate -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1">
+          <label for="workerPicker" class="block text-xs font-bold uppercase text-slate-500">Staff Member</label>
+          <select id="workerPicker" onchange="handleStaffSelectionChange()" class="mt-1 w-full bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900"></select>
+        </div>
+        <div id="countsSummary" class="hidden text-right shrink-0">
+          <span class="text-xs text-slate-500 block">Open / Done</span>
+          <span class="text-xl font-extrabold text-emerald-800">
+            <span id="workerOpenCount">0</span>
+            <span class="text-sm font-semibold text-slate-400">/ <span id="workerDoneCount">0</span></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Password Form (shown when locked) -->
+      <form id="passwordGate" onsubmit="handleUnlockStaff(event)" class="space-y-2.5 pt-1 border-t border-slate-100">
+        <div>
+          <label for="workerPassword" class="block text-xs font-bold uppercase text-slate-500">Staff Password</label>
+          <input id="workerPassword" type="password" required autocomplete="current-password" placeholder="Enter your password to load jobs"
+            class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <p id="authError" class="text-xs font-semibold text-red-600 hidden"></p>
+          <button id="unlockBtn" type="submit" class="ml-auto bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Unlock My Jobs</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Unlocked Status + Open / Completed Switch -->
+      <div id="unlockedControls" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Unlocked as <strong id="unlockedStaffLabel"></strong></span>
+          </div>
+
+          <div class="bg-slate-100 p-1 rounded-xl flex text-xs font-bold">
+            <button id="viewOpenBtn" onclick="setJobFilter('open')" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white">
+              Open (<span id="openTabCount">0</span>)
+            </button>
+            <button id="viewCompletedBtn" onclick="setJobFilter('completed')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+              Completed (<span id="completedTabCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <p id="actionFeedback" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2"></p>
+      </div>
+    </div>
+
+    <!-- Jobs Container (only rendered when unlocked) -->
+    <div id="workerJobsList" class="hidden space-y-3"></div>
+  </main>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
+    const SESSION_KEY = 'gbc_unlocked_staff_poc';
+    const AUTO_REFRESH_MS = 60000;
+
+    const FALLBACK_STAFF = [
+      { staffId: 'GBC-Staff001', name: 'Chris Hall' },
+      { staffId: 'GBC-Staff002', name: 'Adam Hill' },
+      { staffId: 'GBC-Staff003', name: 'Jordan Morris' },
+      { staffId: 'GBC-Staff004', name: 'Josh Evans' },
+      { staffId: 'GBC-Staff005', name: 'Steff Nicholls' }
+    ];
+
+    let staffList = JSON.parse(JSON.stringify(FALLBACK_STAFF));
+    let jobsList = [];
+    let unlockedStaffName = '';
+    let activeJobFilter = 'open';
+    let isRefreshing = false;
+
+    function setActionFeedback(msg, isError = false) {
+      const el = document.getElementById('actionFeedback');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2'
+        : 'text-xs font-semibold text-emerald-800 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2';
+      el.classList.remove('hidden');
+    }
+
+    function setAuthError(msg) {
+      const el = document.getElementById('authError');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function populateWorkerPicker() {
+      const picker = document.getElementById('workerPicker');
+      const params = new URLSearchParams(window.location.search);
+      const urlStaff = (params.get('staff') || '').trim().toLowerCase();
+      const prevVal = unlockedStaffName || picker.value;
+
+      picker.innerHTML = staffList
+        .map(s => `<option value="${s.name}">${s.name}</option>`)
+        .join('');
+
+      if (unlockedStaffName) {
+        const match = Array.from(picker.options).find(o => o.value.toLowerCase() === unlockedStaffName.toLowerCase());
+        if (match) picker.value = match.value;
+      } else if (urlStaff) {
+        const match = Array.from(picker.options).find(o => o.value.toLowerCase() === urlStaff);
+        if (match) picker.value = match.value;
+      } else if (prevVal && Array.from(picker.options).some(o => o.value === prevVal)) {
+        picker.value = prevVal;
+      }
+    }
+
+    function isCurrentSelectionUnlocked() {
+      const selected = (document.getElementById('workerPicker').value || '').trim().toLowerCase();
+      return Boolean(unlockedStaffName) && selected === unlockedStaffName.toLowerCase();
+    }
+
+    function handleStaffSelectionChange() {
+      setAuthError('');
+      setActionFeedback('');
+      document.getElementById('workerPassword').value = '';
+      syncGateUI();
+      renderWorkerSheet();
+    }
+
+    function lockStaffSheet() {
+      unlockedStaffName = '';
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('workerPassword').value = '';
+      setAuthError('');
+      setActionFeedback('');
+      syncGateUI();
+      renderWorkerSheet();
+    }
+
+    function setJobFilter(filterMode) {
+      activeJobFilter = filterMode === 'completed' ? 'completed' : 'open';
+      const openBtn = document.getElementById('viewOpenBtn');
+      const doneBtn = document.getElementById('viewCompletedBtn');
+
+      if (activeJobFilter === 'open') {
+        openBtn.className = 'px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white';
+        doneBtn.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+      } else {
+        doneBtn.className = 'px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white';
+        openBtn.className = 'px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+      }
+      renderWorkerSheet();
+    }
+
+    function syncGateUI() {
+      const unlocked = isCurrentSelectionUnlocked();
+      const selectedName = document.getElementById('workerPicker').value;
+
+      document.getElementById('passwordGate').classList.toggle('hidden', unlocked);
+      document.getElementById('unlockedControls').classList.toggle('hidden', !unlocked);
+      document.getElementById('countsSummary').classList.toggle('hidden', !unlocked);
+      document.getElementById('lockBtn').classList.toggle('hidden', !unlocked);
+      document.getElementById('workerJobsList').classList.toggle('hidden', !unlocked);
+
+      if (unlocked) {
+        document.getElementById('unlockedStaffLabel').textContent = selectedName;
+      }
+    }
+
+    async function handleUnlockStaff(e) {
+      e.preventDefault();
+      const staffName = document.getElementById('workerPicker').value;
+      const password = document.getElementById('workerPassword').value;
+      const btn = document.getElementById('unlockBtn');
+
+      setAuthError('');
+      setActionFeedback('');
+      btn.disabled = true;
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'verifyStaffLogin');
+        payload.append('staffName', staffName);
+        payload.append('password', password);
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success' && result.verified) {
+          unlockedStaffName = result.staffName || staffName;
+          sessionStorage.setItem(SESSION_KEY, unlockedStaffName);
+          document.getElementById('workerPassword').value = '';
+          activeJobFilter = 'open';
+          setJobFilter('open');
+          syncGateUI();
+          renderWorkerSheet();
+        } else {
+          setAuthError((result && result.message) || 'Incorrect password for this staff member.');
+        }
+      } catch (err) {
+        console.error(err);
+        setAuthError('Network error checking password.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshStaffData() {
+      if (isRefreshing) return;
+      isRefreshing = true;
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getHubData`);
+        const data = await res.json();
+
+        if (data && data.result === 'success') {
+          if (Array.isArray(data.staff) && data.staff.length > 0) {
+            staffList = data.staff;
+          }
+          jobsList = (Array.isArray(data.jobs) ? data.jobs : []).map(j => ({
+            jobId: j.jobId || '',
+            quoteId: j.quoteId || '',
+            jobDateTime: j.bookedDate || j.jobDateTime || '',
+            jobStatus: j.jobStatus || 'Booked',
+            jobStaff: j.jobStaff || '',
+            jobDetails: j.jobDetails || '',
+            jobPrice: j.jobPrice || '',
+            jobPaymentStatus: j.paymentStatus || 'Outstanding',
+            customerId: j.customerId || '',
+            name: j.name || '',
+            email: j.email || '',
+            phone: j.phone || '',
+            address: j.address || ''
+          }));
+
+          const saved = (sessionStorage.getItem(SESSION_KEY) || '').trim();
+          if (saved && staffList.some(s => s.name.toLowerCase() === saved.toLowerCase())) {
+            unlockedStaffName = saved;
+          }
+
+          populateWorkerPicker();
+          syncGateUI();
+          renderWorkerSheet();
+        }
+      } catch (err) {
+        console.error('Auto-refresh error:', err);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    async function completeWorkerJob(jobId, mode) {
+      if (!isCurrentSelectionUnlocked()) return;
+
+      const job = jobsList.find(j => j.jobId === jobId);
+      if (!job) return;
+
+      const isInvoice = mode === 'invoice';
+      if (isInvoice && !job.email) {
+        setActionFeedback(`Cannot send invoice for ${jobId} — customer has no email address on file.`, true);
+        return;
+      }
+
+      setActionFeedback(isInvoice
+        ? `Completing ${jobId} and sending invoice to ${job.email}...`
+        : `Logging ${jobId} as Completed & Paid...`
+      );
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', isInvoice ? 'sendInvoice' : 'completeJob');
+        payload.append('jobId', job.jobId);
+        payload.append('name', job.name || '');
+        payload.append('email', job.email || '');
+        payload.append('address', job.address || '');
+        payload.append('bookedDate', job.jobDateTime || '');
+        payload.append('jobDetails', job.jobDetails || '');
+        payload.append('jobPrice', job.jobPrice || '');
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          if (isInvoice) {
+            setActionFeedback(result.emailSent
+              ? `${jobId} completed and invoice sent to ${job.email}.`
+              : `${jobId} updated to Invoice Sent, but email failed: ${result.emailError || 'Check MailApp'}`,
+              !result.emailSent
+            );
+          } else {
+            setActionFeedback(`${jobId} logged as Completed & Paid.`);
+          }
+          await refreshStaffData();
+        } else {
+          setActionFeedback(`Could not update ${jobId}: ${(result && (result.message || result.error)) || 'Unknown error'}`, true);
+        }
+      } catch (err) {
+        console.error(err);
+        setActionFeedback(`Network error updating ${jobId}.`, true);
+      }
+    }
+
+    function renderWorkerSheet() {
+      const list = document.getElementById('workerJobsList');
+      const selectedName = document.getElementById('workerPicker').value;
+
+      if (!isCurrentSelectionUnlocked()) {
+        list.innerHTML = '';
+        lucide.createIcons();
+        return;
+      }
+
+      const allWorkerJobs = jobsList.filter(j =>
+        String(j.jobStaff || '').trim().toLowerCase() === String(selectedName || '').trim().toLowerCase()
+      );
+
+      const openJobs = allWorkerJobs.filter(j => String(j.jobStatus || '').trim().toLowerCase() !== 'completed');
+      const completedJobs = allWorkerJobs.filter(j => String(j.jobStatus || '').trim().toLowerCase() === 'completed');
+
+      document.getElementById('workerOpenCount').textContent = openJobs.length;
+      document.getElementById('workerDoneCount').textContent = completedJobs.length;
+      document.getElementById('openTabCount').textContent = openJobs.length;
+      document.getElementById('completedTabCount').textContent = completedJobs.length;
+
+      const visibleJobs = activeJobFilter === 'completed' ? completedJobs : openJobs;
+
+      if (visibleJobs.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+            No ${activeJobFilter} jobs for ${selectedName} right now.
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = visibleJobs.map(j => {
+        const isCompleted = String(j.jobStatus || '').trim().toLowerCase() === 'completed';
+        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : '';
+        const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900 text-base">${j.jobId} • ${j.name || 'Customer'}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isCompleted ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-800'}">${j.jobStatus || 'Booked'}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'}">${j.jobPaymentStatus || 'Outstanding'}</span>
+              </div>
+              ${priceDisplay ? `<span class="text-sm font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full shrink-0">${priceDisplay}</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-600">${j.address || 'No address'} ${j.jobDateTime ? '• ' + j.jobDateTime : ''}</p>
+            ${j.phone ? `<p class="text-xs text-slate-500">Phone: ${j.phone}</p>` : ''}
+            ${j.jobDetails ? `<p class="text-xs bg-slate-50 p-3 rounded-xl text-slate-700 leading-relaxed">${j.jobDetails.replace(/\n/g, '<br>')}</p>` : ''}
+            ${!isCompleted ? `
+              <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                <button onclick="completeWorkerJob('${j.jobId}', 'paid')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  Complete • Paid
+                </button>
+                <button onclick="completeWorkerJob('${j.jobId}', 'invoice')" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">
+                  Complete • Send Invoice
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateWorkerPicker();
+      syncGateUI();
+      renderWorkerSheet();
+      refreshStaffData();
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && isCurrentSelectionUnlocked()) {
+          refreshStaffData();
+        }
+      }, AUTO_REFRESH_MS);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isCurrentSelectionUnlocked()) {
+          refreshStaffData();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

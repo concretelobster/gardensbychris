@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GBC Business Hub — Owner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f6f4;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Top Bar -->
+  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-700/80 p-2 rounded-xl">
+          <i data-lucide="sprout" class="w-5 h-5 text-emerald-200"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Gardens by Chris — Owner Hub</h1>
+          <p id="syncBanner" class="text-xs text-emerald-200">Connected to Apps Script • Syncing...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="staffhub.html" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="hard-hat" class="w-3.5 h-3.5"></i>
+          <span>Staff Hub</span>
+        </a>
+        <button onclick="refreshFromBackend(true)" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sync Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notice -->
+  <div id="noticeBar" class="hidden max-w-6xl mx-auto px-4 pt-4">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 shadow">
+      <span id="noticeText"></span>
+      <button onclick="hideNotice()" class="text-slate-400 hover:text-white text-xs font-bold">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER HUB VIEW ==================== -->
+  <main id="ownerView" class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- Hub Navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('dispatch')" id="tab-dispatch" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white">
+          Dispatch &amp; Payments
+        </button>
+        <button onclick="switchTab('quotes')" id="tab-quotes" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Quotes &amp; Enquiries
+        </button>
+        <button onclick="switchTab('customers')" id="tab-customers" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Customers (<span id="customerCount">0</span>)
+        </button>
+        <button onclick="switchTab('staff')" id="tab-staff" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Staff &amp; Rota (<span id="staffCount">0</span>)
+        </button>
+      </div>
+
+      <button onclick="openNewJobModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        <span>Schedule / Assign Job</span>
+      </button>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase text-slate-500">Active / Booked Jobs</div>
+        <div id="kpiJobs" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase text-slate-500">Staff Assigned</div>
+        <div id="kpiAssigned" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase text-slate-500">Unpaid / Chase</div>
+        <div id="kpiUnpaid" class="text-2xl font-extrabold text-amber-700 mt-1">£0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase text-slate-500">Open Enquiries &amp; Quotes</div>
+        <div id="kpiPipeline" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DISPATCH & PAYMENTS -->
+    <section id="section-dispatch" class="hub-section space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Jobs &amp; Staff Allocation</h2>
+            <p class="text-xs text-slate-500">Assign staff to pending/booked jobs and track completion or payment status.</p>
+          </div>
+          <select id="filterStaffSelect" onchange="renderDispatch()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+            <option value="ALL">All Staff</option>
+            <option value="UNASSIGNED">Unassigned Only</option>
+          </select>
+        </div>
+        <div id="jobsBoard" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUOTES & ENQUIRIES -->
+    <section id="section-quotes" class="hub-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-base">Enquiries</h2>
+            <span id="enquiriesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
+          </div>
+          <div id="enquiriesBoard" class="space-y-2.5 text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-base">Quotes</h2>
+            <span id="quotesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
+          </div>
+          <div id="quotesBoard" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOMERS -->
+    <section id="section-customers" class="hub-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Customer Contact Directory</h2>
+            <p class="text-xs text-slate-500">Synced directly with your <code>customers</code> sheet.</p>
+          </div>
+          <button onclick="openNewCustomerModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+            + Add Customer
+          </button>
+        </div>
+        <input id="customerSearch" oninput="renderCustomers()" type="text" placeholder="Search customer name, email, phone, or address..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+        <div id="customersBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STAFF & ROTA -->
+    <section id="section-staff" class="hub-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div>
+          <h2 class="font-bold text-slate-900 text-base">Staff &amp; Job Allocations</h2>
+          <p class="text-xs text-slate-500">Loaded from the <code>staff</code> sheet and cross-referenced with assigned jobs.</p>
+        </div>
+        <div id="staffBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: SCHEDULE / ASSIGN JOB ==================== -->
+  <div id="jobModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">Schedule &amp; Assign Job</h3>
+        <button onclick="closeNewJobModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleCreateOrAssignJob(event)" class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name</label>
+          <input id="jobCustName" required type="text" placeholder="Customer name" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+            <input id="jobCustPhone" type="text" placeholder="07..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
+            <input id="jobCustEmail" type="email" placeholder="name@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Address</label>
+          <input id="jobCustAddress" required type="text" placeholder="Property address & postcode" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Assign Staff</label>
+            <select id="jobStaffSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Date / Time</label>
+            <input id="jobDateTime" type="datetime-local" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Price (e.g. £45)</label>
+            <input id="jobPriceInput" type="text" placeholder="£45" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status</label>
+            <select id="jobStatusInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+              <option value="Booked">Booked</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Job Details</label>
+          <textarea id="jobDetailsInput" rows="2" placeholder="Mow lawns, strim edges, clear clippings..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeNewJobModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+          <button type="submit" id="saveNewJobBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOMER ==================== -->
+  <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">Add Customer</h3>
+        <button onclick="closeNewCustomerModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleAddCustomer(event)" class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Name *</label>
+          <input id="newCustName" required type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
+          <input id="newCustEmail" type="email" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+          <input id="newCustPhone" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Address *</label>
+          <input id="newCustAddress" required type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeNewCustomerModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+          <button type="submit" id="saveNewCustomerBtn" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
+
+    const FALLBACK_STAFF = [
+      { staffId: 'GBC-Staff001', name: 'Chris Hall', phone: '07777777777', email: 'Chris@GBC.co.uk', jobsAssigned: '' },
+      { staffId: 'GBC-Staff002', name: 'Adam Hill', phone: '07666666666', email: 'Adam@GBC.co.uk', jobsAssigned: '' },
+      { staffId: 'GBC-Staff003', name: 'Jordan Morris', phone: '07555555555', email: 'Jordan@GBC.co.uk', jobsAssigned: '' },
+      { staffId: 'GBC-Staff004', name: 'Josh Evans', phone: '07444444444', email: 'Evzy@GBC.co.uk', jobsAssigned: '' },
+      { staffId: 'GBC-Staff005', name: 'Steff Nicholls', phone: '07333333333', email: 'Steff@GBC.co.uk', jobsAssigned: '' }
+    ];
+
+    let state = {
+      staff: JSON.parse(JSON.stringify(FALLBACK_STAFF)),
+      customers: [],
+      enquiries: [],
+      quotes: [],
+      jobs: []
+    };
+
+    function showNotice(msg) {
+      document.getElementById('noticeText').textContent = msg;
+      document.getElementById('noticeBar').classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      document.getElementById('noticeBar').classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.hub-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.hub-tab').forEach(btn => {
+        btn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200';
+      });
+      document.getElementById(`tab-${tabName}`).className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white';
+      renderAll();
+    }
+
+    async function refreshFromBackend(notify = false) {
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=getHubData`);
+        const data = await res.json();
+
+        if (data && data.result === 'success') {
+          if (Array.isArray(data.staff) && data.staff.length > 0) {
+            state.staff = data.staff;
+          }
+          state.customers = Array.isArray(data.customers) ? data.customers : [];
+          state.enquiries = Array.isArray(data.enquiries) ? data.enquiries : [];
+          state.quotes = Array.isArray(data.quotes) ? data.quotes : [];
+          state.jobs = (Array.isArray(data.jobs) ? data.jobs : []).map(j => ({
+            jobId: j.jobId || '',
+            quoteId: j.quoteId || '',
+            jobDateTime: j.bookedDate || j.jobDateTime || '',
+            jobStatus: j.jobStatus || 'Booked',
+            jobStaff: j.jobStaff || '',
+            jobDetails: j.jobDetails || '',
+            jobPrice: j.jobPrice || '',
+            jobPaymentStatus: j.paymentStatus || 'Outstanding',
+            customerId: j.customerId || '',
+            name: j.name || '',
+            email: j.email || '',
+            phone: j.phone || '',
+            address: j.address || ''
+          }));
+
+          document.getElementById('syncBanner').textContent = `Synced ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} • Live Sheet`;
+          renderAll();
+          if (notify) showNotice('Synced all 5 tabs (enquiries, quotes, jobs, staff, customers) from Google Sheets.');
+        } else {
+          if (notify) showNotice('Apps Script returned an unexpected response—check your deployment version.');
+        }
+      } catch (err) {
+        console.error(err);
+        if (notify) showNotice('Could not refresh from Apps Script—check deployment or network.');
+      }
+    }
+
+    function populateStaffSelectors() {
+      const filterSel = document.getElementById('filterStaffSelect');
+      const modalSel = document.getElementById('jobStaffSelect');
+
+      const prevFilter = filterSel.value;
+      const prevModal = modalSel.value;
+
+      filterSel.innerHTML = `<option value="ALL">All Staff</option><option value="UNASSIGNED">Unassigned Only</option>` +
+        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+
+      modalSel.innerHTML = `<option value="">-- Unassigned --</option>` +
+        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+
+      if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+      if ([...modalSel.options].some(o => o.value === prevModal)) modalSel.value = prevModal;
+    }
+
+    function parsePriceNumber(val) {
+      const n = parseFloat(String(val || '').replace(/[^0-9.]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function renderKPIs() {
+      const activeJobs = state.jobs.filter(j => String(j.jobStatus).toLowerCase() !== 'completed');
+      const assignedJobs = activeJobs.filter(j => Boolean(String(j.jobStaff || '').trim()));
+      const unpaidTotal = state.jobs
+        .filter(j => String(j.jobPaymentStatus || '').trim().toLowerCase() !== 'paid')
+        .reduce((sum, j) => sum + parsePriceNumber(j.jobPrice), 0);
+
+      const openEnquiries = state.enquiries.filter(e => !/^quoted/i.test(String(e.status || '').trim()));
+      const openQuotes = state.quotes.filter(q => !['accepted', 'rejected'].includes(String(q.status || '').trim().toLowerCase()));
+
+      document.getElementById('kpiJobs').textContent = activeJobs.length;
+      document.getElementById('kpiAssigned').textContent = assignedJobs.length;
+      document.getElementById('kpiUnpaid').textContent = `£${unpaidTotal.toFixed(2).replace(/\.00$/, '')}`;
+      document.getElementById('kpiPipeline').textContent = openEnquiries.length + openQuotes.length;
+      document.getElementById('customerCount').textContent = state.customers.length;
+      document.getElementById('staffCount').textContent = state.staff.length;
+    }
+
+    async function assignStaffToJob(jobId, staffName) {
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!job) return;
+
+      const previousStaff = job.jobStaff;
+      job.jobStaff = staffName;
+      renderAll();
+      showNotice(`Saving assignment (${staffName || 'Unassigned'}) for ${job.jobId}...`);
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'assignJobStaff');
+        payload.append('jobId', jobId);
+        payload.append('jobStaff', staffName);
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          showNotice(`Saved: ${staffName || 'Unassigned'} assigned to ${job.jobId}.`);
+          await refreshFromBackend(false);
+        } else {
+          job.jobStaff = previousStaff;
+          renderAll();
+          showNotice(`Error saving assignment: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        job.jobStaff = previousStaff;
+        renderAll();
+        showNotice('Network error saving staff assignment.');
+      }
+    }
+
+    async function markJobPaidFromHub(jobId) {
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!job) return;
+
+      showNotice(`Logging ${jobId} as Completed & Paid in sheet...`);
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'completeJob');
+        payload.append('jobId', job.jobId);
+        payload.append('name', job.name || '');
+        payload.append('email', job.email || '');
+        payload.append('address', job.address || '');
+        payload.append('bookedDate', job.jobDateTime || '');
+        payload.append('jobDetails', job.jobDetails || '');
+        payload.append('jobPrice', job.jobPrice || '');
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          showNotice(`✅ ${jobId} marked Completed & Paid on sheet!`);
+          await refreshFromBackend(false);
+        } else {
+          showNotice(`Error updating ${jobId}: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice(`Network error updating ${jobId}.`);
+      }
+    }
+
+    function renderDispatch() {
+      const filterVal = document.getElementById('filterStaffSelect').value;
+      const filtered = state.jobs.filter(j => {
+        const assigned = String(j.jobStaff || '').trim();
+        if (filterVal === 'ALL') return true;
+        if (filterVal === 'UNASSIGNED') return !assigned;
+        return assigned === filterVal;
+      });
+
+      const board = document.getElementById('jobsBoard');
+      if (filtered.length === 0) {
+        board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs in this view yet. Click <strong>Schedule / Assign Job</strong> or sync from your sheet.</div>`;
+        return;
+      }
+
+      board.innerHTML = filtered.map(j => {
+        const staffOptions = [`<option value="">Unassigned</option>`].concat(
+          state.staff.map(s => `<option value="${s.name}" ${j.jobStaff === s.name ? 'selected' : ''}>${s.name}</option>`)
+        ).join('');
+
+        const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
+        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : '';
+
+        return `
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900 text-sm">${j.jobId || 'JOB'}</span>
+                <span class="font-semibold text-slate-800 text-sm">${j.name || 'Customer'}</span>
+                ${priceDisplay ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">${priceDisplay}</span>` : ''}
+                <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">${j.jobStatus || 'Booked'}</span>
+                <span class="text-xs font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'} px-2 py-0.5 rounded-full">${j.jobPaymentStatus || 'Outstanding'}</span>
+              </div>
+              <p class="text-xs text-slate-500">${j.address || 'No address'} ${j.jobDateTime ? '• ' + j.jobDateTime : ''}</p>
+              ${j.jobDetails ? `<p class="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">${j.jobDetails.replace(/\n/g, ' • ')}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select onchange="assignStaffToJob('${j.jobId}', this.value)" class="text-xs font-semibold border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
+                ${staffOptions}
+              </select>
+              ${!isPaid ? `
+                <button onclick="markJobPaidFromHub('${j.jobId}')" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl">
+                  Mark Paid
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function promoteQuoteToJob(quoteId) {
+      const q = state.quotes.find(item => (item.quoteId || item.id) === quoteId);
+      if (!q) return;
+
+      showNotice(`Creating job from ${quoteId} on Google Sheets...`);
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'createJob');
+        payload.append('quoteId', q.quoteId || q.id || '');
+        payload.append('name', q.name || '');
+        payload.append('email', q.email || '');
+        payload.append('phone', q.phone || '');
+        payload.append('address', q.address || '');
+        payload.append('jobDateTime', q.jobDate || '');
+        payload.append('jobStatus', 'Booked');
+        payload.append('jobStaff', '');
+        payload.append('jobDetails', q.jobDetails || '');
+        payload.append('jobPrice', q.jobPrice || '');
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          await refreshFromBackend(false);
+          switchTab('dispatch');
+          showNotice(`✅ Created ${result.jobId} from ${quoteId} on Google Sheets—ready to assign staff.`);
+        } else {
+          showNotice(`Error creating job: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice('Network error promoting quote to job.');
+      }
+    }
+
+    function renderQuotesAndEnquiries() {
+      document.getElementById('enquiriesCountBadge').textContent = state.enquiries.length;
+      document.getElementById('quotesCountBadge').textContent = state.quotes.length;
+
+      const enqBoard = document.getElementById('enquiriesBoard');
+      enqBoard.innerHTML = state.enquiries.length === 0
+        ? `<p class="text-xs text-slate-500 py-4 text-center">No enquiries found on sheet.</p>`
+        : state.enquiries.map(e => `
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${e.id} • ${e.name}</span>
+              <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">${e.status || 'New'}</span>
+            </div>
+            <p class="text-xs text-slate-500">${e.address || ''} ${e.phone ? '• ' + e.phone : ''}</p>
+            ${e.notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg">${e.notes}</p>` : ''}
+          </div>
+        `).join('');
+
+      const qBoard = document.getElementById('quotesBoard');
+      qBoard.innerHTML = state.quotes.length === 0
+        ? `<p class="text-xs text-slate-500 py-4 text-center">No quotes found on sheet.</p>`
+        : state.quotes.map(q => {
+          const qId = q.quoteIdDisplay || q.quoteId || q.id;
+          const isAccepted = String(q.status || '').trim().toLowerCase() === 'accepted';
+          const priceDisplay = q.jobPrice ? (String(q.jobPrice).startsWith('£') ? q.jobPrice : `£${q.jobPrice}`) : '';
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-slate-900">${qId} • ${q.name} ${priceDisplay ? '(' + priceDisplay + ')' : ''}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${q.status || 'Requested'}</span>
+                </div>
+                <p class="text-xs text-slate-500">${q.address || ''}</p>
+              </div>
+              ${!isAccepted ? `
+                <button onclick="promoteQuoteToJob('${q.quoteId || q.id}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl shrink-0">
+                  Make Job
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+    }
+
+    function renderCustomers() {
+      const term = (document.getElementById('customerSearch').value || '').trim().toLowerCase();
+      const filtered = state.customers.filter(c =>
+        !term ||
+        [c.customerId, c.name, c.email, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(term))
+      );
+
+      const board = document.getElementById('customersBoard');
+      board.innerHTML = filtered.length === 0
+        ? `<p class="text-xs text-slate-500 col-span-2 py-6 text-center">No customers logged yet.</p>`
+        : filtered.map(c => `
+          <div class="border border-slate-200 rounded-xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900 text-sm">${c.name || 'Unnamed'}</span>
+              <span class="text-xs font-mono text-slate-400">${c.customerId || ''}</span>
+            </div>
+            <p class="text-xs text-slate-600">${c.address || 'No address'}</p>
+            <p class="text-xs text-slate-500">${[c.phone, c.email].filter(Boolean).join(' • ') || 'No contact info'}</p>
+          </div>
+        `).join('');
+    }
+
+    function renderStaff() {
+      const board = document.getElementById('staffBoard');
+      board.innerHTML = state.staff.map(s => {
+        const assignedJobs = state.jobs.filter(j => String(j.jobStaff || '').trim().toLowerCase() === s.name.toLowerCase());
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${s.name}</div>
+                <div class="text-xs text-slate-500">${s.staffId} • ${s.phone || ''}</div>
+              </div>
+              <span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full">
+                ${assignedJobs.length} ${assignedJobs.length === 1 ? 'job' : 'jobs'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5">
+              ${assignedJobs.length === 0
+                ? 'No jobs currently assigned.'
+                : assignedJobs.map(j => `<div>• <strong>${j.jobId}</strong> — ${j.name || 'Job'} (${j.jobStatus || 'Booked'} • ${j.jobPaymentStatus || 'Outstanding'})</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNewJobModal() {
+      populateStaffSelectors();
+      document.getElementById('jobModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNewJobModal() {
+      document.getElementById('jobModal').classList.add('hidden');
+    }
+
+    async function handleCreateOrAssignJob(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveNewJobBtn');
+      btn.disabled = true;
+
+      const name = document.getElementById('jobCustName').value.trim();
+      const phone = document.getElementById('jobCustPhone').value.trim();
+      const email = document.getElementById('jobCustEmail').value.trim();
+      const address = document.getElementById('jobCustAddress').value.trim();
+      const rawDt = document.getElementById('jobDateTime').value.trim();
+      const formattedDt = rawDt ? rawDt.replace('T', ' ') : '';
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'createJob');
+        payload.append('name', name);
+        payload.append('phone', phone);
+        payload.append('email', email);
+        payload.append('address', address);
+        payload.append('jobDateTime', formattedDt);
+        payload.append('jobStatus', document.getElementById('jobStatusInput').value);
+        payload.append('jobStaff', document.getElementById('jobStaffSelect').value);
+        payload.append('jobDetails', document.getElementById('jobDetailsInput').value.trim());
+        payload.append('jobPrice', document.getElementById('jobPriceInput').value.trim());
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          e.target.reset();
+          closeNewJobModal();
+          await refreshFromBackend(false);
+          showNotice(`✅ Saved ${result.jobId} for ${name} to Google Sheets.`);
+        } else {
+          showNotice(`Error saving job: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice('Network error saving job to sheet.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openNewCustomerModal() {
+      document.getElementById('customerModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNewCustomerModal() {
+      document.getElementById('customerModal').classList.add('hidden');
+    }
+
+    async function handleAddCustomer(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveNewCustomerBtn');
+      btn.disabled = true;
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'addCustomer');
+        payload.append('name', document.getElementById('newCustName').value.trim());
+        payload.append('email', document.getElementById('newCustEmail').value.trim());
+        payload.append('phone', document.getElementById('newCustPhone').value.trim());
+        payload.append('address', document.getElementById('newCustAddress').value.trim());
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          e.target.reset();
+          closeNewCustomerModal();
+          await refreshFromBackend(false);
+          showNotice(`✅ Customer saved (${result.customerId}) to Google Sheets.`);
+        } else {
+          showNotice(`Error adding customer: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice('Network error adding customer.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderAll() {
+      populateStaffSelectors();
+      renderKPIs();
+      renderDispatch();
+      renderQuotesAndEnquiries();
+      renderCustomers();
+      renderStaff();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      refreshFromBackend(false);
+    });
+  </script>
+</body>
+</html>
