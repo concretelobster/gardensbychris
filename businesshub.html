@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GBC Business Hub — Owner</title>
+  <title>Gardens by Chris — Business Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -23,20 +23,20 @@
           <i data-lucide="sprout" class="w-5 h-5 text-emerald-200"></i>
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight">Gardens by Chris — Owner Hub</h1>
-          <p id="syncBanner" class="text-xs text-emerald-200">Connected to Apps Script • Syncing...</p>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Gardens by Chris — Business Hub</h1>
+          <p id="lastSyncedLabel" class="text-[11px] text-emerald-200/80">Connecting to sheet...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="switchTab('admin')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>Admin</span>
+        </button>
         <a href="staffhub.html" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
           <i data-lucide="hard-hat" class="w-3.5 h-3.5"></i>
           <span>Staff Hub</span>
         </a>
-        <button onclick="refreshFromBackend(true)" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Sync Sheet</span>
-        </button>
       </div>
     </div>
   </header>
@@ -45,103 +45,352 @@
   <div id="noticeBar" class="hidden max-w-6xl mx-auto px-4 pt-4">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 shadow">
       <span id="noticeText"></span>
-      <button onclick="hideNotice()" class="text-slate-400 hover:text-white text-xs font-bold">Dismiss</button>
+      <button type="button" onclick="hideNotice()" class="text-slate-400 hover:text-white text-xs font-bold">Dismiss</button>
     </div>
   </div>
 
-  <!-- ==================== OWNER HUB VIEW ==================== -->
-  <main id="ownerView" class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+  <!-- ==================== PASSWORD RESET VIEW (via ?resetToken=...) ==================== -->
+  <section id="resetPasswordView" class="hidden max-w-md mx-auto px-4 pt-8">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-4">
+        <h2 class="font-bold text-base">Set New Staff Password</h2>
+        <p id="resetTargetLabel" class="text-xs text-emerald-200 mt-0.5">Choose a new password for your staff account.</p>
+      </div>
+      <form onsubmit="handleCompletePasswordReset(event)" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">New Password</label>
+          <input id="newPasswordInput" type="password" required minlength="6" autocomplete="new-password"
+            placeholder="Enter new password"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label for="confirmPasswordInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirm New Password</label>
+          <input id="confirmPasswordInput" type="password" required minlength="6" autocomplete="new-password"
+            placeholder="Re-enter new password"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <p id="resetFormError" class="hidden text-xs font-semibold text-red-600"></p>
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <button type="button" onclick="clearResetTokenAndReturn()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Back to Hub
+          </button>
+          <button type="submit" id="submitResetPasswordBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== BUSINESS HUB VIEW ==================== -->
+  <main id="ownerView" class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- Hub Navigation Tabs -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
       <div class="flex flex-wrap gap-2">
-        <button onclick="switchTab('dispatch')" id="tab-dispatch" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white">
-          Dispatch &amp; Payments
+        <button type="button" onclick="switchTab('home')" id="tab-home" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white">
+          Home
         </button>
-        <button onclick="switchTab('quotes')" id="tab-quotes" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
-          Quotes &amp; Enquiries
+        <button type="button" onclick="switchTab('tracker')" id="tab-tracker" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Job Tracker
         </button>
-        <button onclick="switchTab('customers')" id="tab-customers" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
-          Customers (<span id="customerCount">0</span>)
+        <button type="button" onclick="switchTab('enquiries')" id="tab-enquiries" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Enquiries
         </button>
-        <button onclick="switchTab('staff')" id="tab-staff" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
-          Staff &amp; Rota (<span id="staffCount">0</span>)
+        <button type="button" onclick="switchTab('quotes')" id="tab-quotes" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Quotes
         </button>
-      </div>
-
-      <button onclick="openNewJobModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-        <span>Schedule / Assign Job</span>
-      </button>
-    </div>
-
-    <!-- KPI Row -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="text-xs font-semibold uppercase text-slate-500">Active / Booked Jobs</div>
-        <div id="kpiJobs" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-      </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="text-xs font-semibold uppercase text-slate-500">Staff Assigned</div>
-        <div id="kpiAssigned" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-      </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="text-xs font-semibold uppercase text-slate-500">Unpaid / Chase</div>
-        <div id="kpiUnpaid" class="text-2xl font-extrabold text-amber-700 mt-1">£0</div>
-      </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="text-xs font-semibold uppercase text-slate-500">Open Enquiries &amp; Quotes</div>
-        <div id="kpiPipeline" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        <button type="button" onclick="switchTab('invoices')" id="tab-invoices" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Invoices
+        </button>
+        <button type="button" onclick="switchTab('customers')" id="tab-customers" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Customers
+        </button>
+        <button type="button" onclick="switchTab('staff')" id="tab-staff" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+          Staff &amp; Rota
+        </button>
       </div>
     </div>
 
-    <!-- TAB 1: DISPATCH & PAYMENTS -->
-    <section id="section-dispatch" class="hub-section space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-bold text-slate-900 text-base">Jobs &amp; Staff Allocation</h2>
-            <p class="text-xs text-slate-500">Assign staff to pending/booked jobs and track completion or payment status.</p>
-          </div>
-          <select id="filterStaffSelect" onchange="renderDispatch()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
-            <option value="ALL">All Staff</option>
-            <option value="UNASSIGNED">Unassigned Only</option>
-          </select>
+    <!-- TAB 0: HOME / DASHBOARD -->
+    <section id="section-home" class="hub-section space-y-4">
+      <div id="homeLoadingView" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50 text-emerald-700">
+          <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
         </div>
-        <div id="jobsBoard" class="divide-y divide-slate-100"></div>
+        <div class="font-bold text-slate-900 text-sm">Loading hub data...</div>
+        <p class="text-xs text-slate-500">Pulling live jobs, enquiries, quotes, and payment statuses from Google Sheets.</p>
+      </div>
+
+      <div id="homePopulatedView" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="openJobTrackerFiltered('OPEN', 'ALL')" class="text-left bg-white hover:border-emerald-500 hover:ring-2 hover:ring-emerald-500/15 transition p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase text-slate-500">Open Jobs</span>
+              <span id="unassignedPill" class="text-[11px] font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full">0 unassigned</span>
+            </div>
+            <div id="kpiJobs" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </button>
+
+          <button type="button" onclick="switchTab('enquiries')" class="text-left bg-white hover:border-emerald-500 hover:ring-2 hover:ring-emerald-500/15 transition p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+            <div class="text-xs font-semibold uppercase text-slate-500">Open Enquiries</div>
+            <div id="kpiOpenEnquiries" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </button>
+
+          <button type="button" onclick="switchTab('quotes')" class="text-left bg-white hover:border-emerald-500 hover:ring-2 hover:ring-emerald-500/15 transition p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+            <div class="text-xs font-semibold uppercase text-slate-500">Open Quotes</div>
+            <div id="kpiOpenQuotes" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </button>
+        </div>
+
+        <!-- Unpaid / Chase Breakdown Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Unpaid / Chase — Outstanding Payments</h2>
+              <p class="text-xs text-slate-500">Completed jobs with an invoice sent awaiting payment. Payment chasers unlock at 7+ days.</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] font-semibold uppercase text-slate-500">Total Unpaid</div>
+              <div id="kpiUnpaid" class="text-xl font-extrabold text-amber-700">£0</div>
+            </div>
+          </div>
+          <div id="homeUnpaidTableContainer" class="overflow-x-auto"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 2: QUOTES & ENQUIRIES -->
-    <section id="section-quotes" class="hub-section hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-slate-900 text-base">Enquiries</h2>
+    <!-- TAB 1: JOB TRACKER -->
+    <section id="section-tracker" class="hub-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Job Tracker</h2>
+            <p class="text-xs text-slate-500">Assign unassigned jobs or click Reassign to change an open job's staff.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterStatusSelect" onchange="renderJobTracker()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+              <option value="ALL" selected>All</option>
+              <option value="OPEN">Open</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+            <select id="filterStaffSelect" onchange="renderJobTracker()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+              <option value="ALL">All Staff</option>
+              <option value="UNASSIGNED">Unassigned Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="jobsBoard"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENQUIRIES -->
+    <section id="section-enquiries" class="hub-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Enquiries &amp; Email Chains</h2>
+              <p class="text-xs text-slate-500">Inspect customer notes or turn an enquiry straight into a quote.</p>
+            </div>
             <span id="enquiriesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
           </div>
-          <div id="enquiriesBoard" class="space-y-2.5 text-sm"></div>
+          <div id="enquiriesBoard" class="space-y-3 text-sm"></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-slate-900 text-base">Quotes</h2>
-            <span id="quotesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 h-fit">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="font-bold text-slate-900 text-sm">Enquiry Chain &amp; Notes</h3>
+            <span id="selectedEnqBadge" class="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">None</span>
+          </div>
+          <div id="enquiryChainPanel" class="space-y-3 text-xs text-slate-600">
+            <p class="text-slate-500">Select an enquiry to view details and notes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUOTES & HUB QUOTE CREATOR -->
+    <section id="section-quotes" class="hub-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4 h-fit">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Create / Edit Quote</h2>
+              <p class="text-xs text-slate-500">Itemize work lines, auto-calculate totals, save draft, or send.</p>
+            </div>
+            <button type="button" onclick="resetQuoteBuilder()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl">
+              New Blank Quote
+            </button>
+          </div>
+
+          <form id="hubQuoteForm" onsubmit="handleQuoteSubmit(event, false)" class="space-y-3.5 text-sm">
+            <input type="hidden" id="qSourceType" value="new" />
+            <input type="hidden" id="qSourceId" value="" />
+            <input type="hidden" id="qEnquiryId" value="" />
+            <input type="hidden" id="qQuoteId" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="qCustName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name *</label>
+                <input id="qCustName" required type="text" placeholder="Customer full name" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label for="qCustEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Email *</label>
+                <input id="qCustEmail" required type="email" placeholder="customer@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="qCustPhone" class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+                <input id="qCustPhone" type="text" placeholder="07..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label for="qProposedDate" class="block text-xs font-bold uppercase text-slate-600 mb-1">Proposed Date / Time</label>
+                <input id="qProposedDate" type="text" placeholder="e.g. Thu, 14 May 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+            </div>
+
+            <div>
+              <label for="qCustAddress" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Address *</label>
+              <input id="qCustAddress" required type="text" placeholder="Street, town, postcode" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+
+            <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-slate-600">Quote Line Items</span>
+                <button type="button" onclick="addQuoteLineItem('', '')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg">
+                  + Add Line
+                </button>
+              </div>
+              <div id="quoteLineItems" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="qTotalPrice" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Price *</label>
+                <input id="qTotalPrice" required type="text" placeholder="e.g. £180" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900" />
+              </div>
+              <div>
+                <label for="qRefBadge" class="block text-xs font-bold uppercase text-slate-600 mb-1">Linked Reference</label>
+                <input id="qRefBadge" readonly type="text" value="New Quote" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-600" />
+              </div>
+            </div>
+
+            <div>
+              <label for="qPersonalMessage" class="block text-xs font-bold uppercase text-slate-600 mb-1">Personal Message (Optional)</label>
+              <textarea id="qPersonalMessage" rows="2" placeholder="Optional note included in the quote email..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
+              <button type="button" id="saveQuoteDraftBtn" onclick="handleQuoteSubmit(null, true)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                Save Draft
+              </button>
+              <button type="submit" id="sendQuoteBtn" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                Send Quote Email
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 h-fit">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Open Quotes &amp; Drafts</h2>
+              <p class="text-xs text-slate-500">Requests and drafts without a Job ID.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="quoteFilterSelect" onchange="renderQuotes()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium">
+                <option value="ALL">All Open</option>
+                <option value="REQUESTED">Requests</option>
+                <option value="DRAFT">Drafts / Unsent</option>
+              </select>
+              <span id="quotesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
+            </div>
           </div>
           <div id="quotesBoard" class="space-y-2.5 text-sm"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: CUSTOMERS -->
+    <!-- TAB 4: INVOICES -->
+    <section id="section-invoices" class="hub-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5 h-fit">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="font-bold text-slate-900 text-base">Complete Job &amp; Send Invoice</h2>
+            <p class="text-xs text-slate-500">Mark a job complete as Paid or email an invoice to the customer.</p>
+          </div>
+
+          <form id="invoiceForm" onsubmit="handleInvoiceAction(event, 'invoice')" class="space-y-3 text-sm">
+            <div>
+              <label for="invJobSelect" class="block text-xs font-bold uppercase text-slate-600 mb-1">Select Job</label>
+              <select id="invJobSelect" onchange="loadJobIntoInvoiceForm(this.value)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-medium"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="invCustName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name</label>
+                <input id="invCustName" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label for="invCustEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Email</label>
+                <input id="invCustEmail" type="email" placeholder="customer@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="invAddress" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Address</label>
+                <input id="invAddress" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label for="invAmount" class="block text-xs font-bold uppercase text-slate-600 mb-1">Amount Due</label>
+                <input id="invAmount" type="text" placeholder="e.g. £95" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+              </div>
+            </div>
+
+            <div>
+              <label for="invWorkCompleted" class="block text-xs font-bold uppercase text-slate-600 mb-1">Work Completed</label>
+              <textarea id="invWorkCompleted" rows="3" placeholder="Summary of work completed..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+
+            <div>
+              <label for="invNote" class="block text-xs font-bold uppercase text-slate-600 mb-1">Payment / Invoice Notes (Optional)</label>
+              <textarea id="invNote" rows="2" placeholder="Bank transfer details, due date, or thank-you message..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
+              <button type="button" id="markCompletePaidBtn" onclick="handleInvoiceAction(null, 'paid')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Complete • Paid
+              </button>
+              <button type="submit" id="sendInvoiceBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">
+                Complete • Send Invoice
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 h-fit">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Jobs &amp; Invoice Status</h2>
+            <p class="text-xs text-slate-500">Click any job to load it into the invoice form.</p>
+          </div>
+          <div id="invoicesBoard" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CUSTOMERS -->
     <section id="section-customers" class="hub-section hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-slate-900 text-base">Customer Contact Directory</h2>
-            <p class="text-xs text-slate-500">Synced directly with your <code>customers</code> sheet.</p>
+            <p class="text-xs text-slate-500">Synced with your <code>customers</code> sheet.</p>
           </div>
-          <button onclick="openNewCustomerModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+          <button type="button" onclick="openNewCustomerModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
             + Add Customer
           </button>
         </div>
@@ -150,87 +399,53 @@
       </div>
     </section>
 
-    <!-- TAB 4: STAFF & ROTA -->
+    <!-- TAB 6: STAFF & ROTA -->
     <section id="section-staff" class="hub-section hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div>
           <h2 class="font-bold text-slate-900 text-base">Staff &amp; Job Allocations</h2>
-          <p class="text-xs text-slate-500">Loaded from the <code>staff</code> sheet and cross-referenced with assigned jobs.</p>
+          <p class="text-xs text-slate-500">Cross-referenced with assigned jobs.</p>
         </div>
         <div id="staffBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
-  </main>
+    <!-- ADMIN VIEW -->
+    <section id="section-admin" class="hub-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm max-w-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Staff Login Admin</h2>
+            <p class="text-xs text-slate-500">Send a password reset link to a staff member's email.</p>
+          </div>
+          <span class="text-xs font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full">Admin</span>
+        </div>
 
-  <!-- ==================== MODAL: SCHEDULE / ASSIGN JOB ==================== -->
-  <div id="jobModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="font-bold text-base">Schedule &amp; Assign Job</h3>
-        <button onclick="closeNewJobModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <form onsubmit="handleSendPasswordReset(event)" class="space-y-3.5 text-sm">
+          <div>
+            <label for="adminStaffSelect" class="block text-xs font-bold uppercase text-slate-600 mb-1">Select Staff Member</label>
+            <select id="adminStaffSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-medium"></select>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <span id="adminSelectedEmailHint" class="text-xs text-slate-500 truncate"></span>
+            <button type="submit" id="resetPasswordBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0">
+              <i data-lucide="mail-key" class="w-3.5 h-3.5"></i>
+              <span>Reset Password</span>
+            </button>
+          </div>
+        </form>
       </div>
-      <form onsubmit="handleCreateOrAssignJob(event)" class="p-5 space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name</label>
-          <input id="jobCustName" required type="text" placeholder="Customer name" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
-            <input id="jobCustPhone" type="text" placeholder="07..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
-            <input id="jobCustEmail" type="email" placeholder="name@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Address</label>
-          <input id="jobCustAddress" required type="text" placeholder="Property address & postcode" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Assign Staff</label>
-            <select id="jobStaffSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Date / Time</label>
-            <input id="jobDateTime" type="datetime-local" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Price (e.g. £45)</label>
-            <input id="jobPriceInput" type="text" placeholder="£45" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status</label>
-            <select id="jobStatusInput" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
-              <option value="Booked">Booked</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Job Details</label>
-          <textarea id="jobDetailsInput" rows="2" placeholder="Mow lawns, strim edges, clear clippings..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeNewJobModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-          <button type="submit" id="saveNewJobBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Save Job</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    </section>
+
+  </main>
 
   <!-- ==================== MODAL: ADD CUSTOMER ==================== -->
   <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base">Add Customer</h3>
-        <button onclick="closeNewCustomerModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeNewCustomerModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleAddCustomer(event)" class="p-5 space-y-3 text-sm">
         <div>
@@ -259,6 +474,8 @@
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
+    const RESET_PAGE_BASE_URL = window.location.href.split('?')[0];
+    const CHASE_THRESHOLD_DAYS = 7;
 
     const FALLBACK_STAFF = [
       { staffId: 'GBC-Staff001', name: 'Chris Hall', phone: '07777777777', email: 'Chris@GBC.co.uk', jobsAssigned: '' },
@@ -276,6 +493,24 @@
       jobs: []
     };
 
+    let isHomeDataReady = false;
+    let refreshInFlightPromise = null;
+    let selectedEnquiryId = '';
+    let activeResetToken = '';
+    let trackerStatusOverride = null;
+    const reassigningJobIds = new Set();
+    const chasingJobIds = new Set();
+    const localChaserState = new Map();
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showNotice(msg) {
       document.getElementById('noticeText').textContent = msg;
       document.getElementById('noticeBar').classList.remove('hidden');
@@ -285,72 +520,407 @@
       document.getElementById('noticeBar').classList.add('hidden');
     }
 
-    function switchTab(tabName) {
+    function isJobCompleted(job) {
+      return String(job && job.jobStatus || '').trim().toLowerCase() === 'completed';
+    }
+
+    function isJobInvoicedAwaitingPayment(job) {
+      if (!isJobCompleted(job)) return false;
+      const paymentLower = String(job && job.jobPaymentStatus || '').trim().toLowerCase();
+      if (!paymentLower || paymentLower === 'paid') return false;
+      return paymentLower === 'invoice sent' || paymentLower.includes('chaser sent');
+    }
+
+    function getOutstandingInvoicedJobs() {
+      return state.jobs.filter(isJobInvoicedAwaitingPayment);
+    }
+
+    function setTabLabelWithOptionalCount(tabId, baseLabel, count) {
+      const btn = document.getElementById(tabId);
+      if (!btn) return;
+      const n = Number(count) || 0;
+      btn.textContent = n >= 1 ? `${baseLabel} (${n})` : baseLabel;
+    }
+
+    function normalizeQuoteRef(val) {
+      return String(val || '')
+        .replace(/\s*\(draft\)\s*$/i, '')
+        .trim()
+        .toUpperCase();
+    }
+
+    function getJobIdsByQuoteRef() {
+      const map = new Map();
+      (state.jobs || []).forEach(job => {
+        const jobId = String(job && job.jobId || '').trim();
+        const qRef = normalizeQuoteRef(job && job.quoteId);
+        if (qRef && jobId && !map.has(qRef)) {
+          map.set(qRef, jobId);
+        }
+      });
+      return map;
+    }
+
+    function getLinkedJobIdForQuote(quote, jobIdMap) {
+      const map = jobIdMap || getJobIdsByQuoteRef();
+      const candidates = [
+        normalizeQuoteRef(quote && quote.quoteId),
+        normalizeQuoteRef(quote && quote.quoteIdDisplay),
+        normalizeQuoteRef(quote && quote.id)
+      ].filter(Boolean);
+
+      for (const ref of candidates) {
+        if (map.has(ref)) return map.get(ref);
+      }
+      return '';
+    }
+
+    function isQuoteEligibleForQuotesSection(quote, jobIdMap) {
+      const st = String(quote && quote.status || '').trim().toLowerCase();
+      if (st === 'accepted' || st === 'rejected') return false;
+      if (getLinkedJobIdForQuote(quote, jobIdMap)) return false;
+      return true;
+    }
+
+    function parseSheetDate(rawVal) {
+      const str = String(rawVal || '').trim();
+      if (!str) return null;
+
+      const ukMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (ukMatch) {
+        const day = Number(ukMatch[1]);
+        const month = Number(ukMatch[2]) - 1;
+        const year = Number(ukMatch[3]);
+        const hour = Number(ukMatch[4] || 0);
+        const min = Number(ukMatch[5] || 0);
+        const sec = Number(ukMatch[6] || 0);
+        const d = new Date(year, month, day, hour, min, sec);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function computeCalendarDaysAgo(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return null;
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetStart = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.floor((todayStart.getTime() - targetStart.getTime()) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diffDays);
+    }
+
+    function getDaysSinceInvoiceSent(job) {
+      if (typeof job.invoiceSentDays === 'number' && !isNaN(job.invoiceSentDays)) {
+        return Math.max(0, Math.floor(job.invoiceSentDays));
+      }
+      const sentDate = parseSheetDate(job.invoiceSentAt);
+      if (!sentDate) return null;
+      return computeCalendarDaysAgo(sentDate);
+    }
+
+    function getDaysSinceLastChaser(job) {
+      if (typeof job.lastChasedDays === 'number' && !isNaN(job.lastChasedDays)) {
+        return Math.max(0, Math.floor(job.lastChasedDays));
+      }
+      const chasedDate = parseSheetDate(job.lastChasedAt);
+      if (!chasedDate) return null;
+      return computeCalendarDaysAgo(chasedDate);
+    }
+
+    function formatDaysAgoText(days) {
+      if (days === null || days === undefined) return '';
+      if (days <= 0) return 'Today';
+      if (days === 1) return '1 day ago';
+      return `${days} days ago`;
+    }
+
+    function syncHomeLoadingView() {
+      const loadingEl = document.getElementById('homeLoadingView');
+      const populatedEl = document.getElementById('homePopulatedView');
+      if (!loadingEl || !populatedEl) return;
+
+      if (isHomeDataReady) {
+        loadingEl.classList.add('hidden');
+        populatedEl.classList.remove('hidden');
+      } else {
+        loadingEl.classList.remove('hidden');
+        populatedEl.classList.add('hidden');
+      }
+    }
+
+    function applyTrackerStatusSelectValue(statusValue) {
+      const statusSel = document.getElementById('filterStatusSelect');
+      if (statusSel && [...statusSel.options].some(o => o.value === statusValue)) {
+        statusSel.value = statusValue;
+      }
+    }
+
+    function switchTab(tabName, options = {}) {
+      const { skipRefresh = false } = options;
+
+      if (tabName === 'tracker') {
+        const targetStatus = trackerStatusOverride || 'ALL';
+        trackerStatusOverride = null;
+        applyTrackerStatusSelectValue(targetStatus);
+      } else {
+        trackerStatusOverride = null;
+      }
+
       document.querySelectorAll('.hub-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+      const sec = document.getElementById(`section-${tabName}`);
+      if (sec) sec.classList.remove('hidden');
 
       document.querySelectorAll('.hub-tab').forEach(btn => {
         btn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200';
       });
-      document.getElementById(`tab-${tabName}`).className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white';
+      const activeTabBtn = document.getElementById(`tab-${tabName}`);
+      if (activeTabBtn) {
+        activeTabBtn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white';
+      }
       renderAll();
+
+      if (!skipRefresh) {
+        refreshFromBackend(false);
+      }
     }
 
-    async function refreshFromBackend(notify = false) {
-      try {
-        const res = await fetch(`${WEB_APP_URL}?action=getHubData`);
-        const data = await res.json();
+    function openJobTrackerFiltered(statusValue = 'OPEN', staffValue = 'ALL') {
+      trackerStatusOverride = statusValue;
+      applyTrackerStatusSelectValue(statusValue);
 
-        if (data && data.result === 'success') {
-          if (Array.isArray(data.staff) && data.staff.length > 0) {
-            state.staff = data.staff;
-          }
-          state.customers = Array.isArray(data.customers) ? data.customers : [];
-          state.enquiries = Array.isArray(data.enquiries) ? data.enquiries : [];
-          state.quotes = Array.isArray(data.quotes) ? data.quotes : [];
-          state.jobs = (Array.isArray(data.jobs) ? data.jobs : []).map(j => ({
-            jobId: j.jobId || '',
-            quoteId: j.quoteId || '',
-            jobDateTime: j.bookedDate || j.jobDateTime || '',
-            jobStatus: j.jobStatus || 'Booked',
-            jobStaff: j.jobStaff || '',
-            jobDetails: j.jobDetails || '',
-            jobPrice: j.jobPrice || '',
-            jobPaymentStatus: j.paymentStatus || 'Outstanding',
-            customerId: j.customerId || '',
-            name: j.name || '',
-            email: j.email || '',
-            phone: j.phone || '',
-            address: j.address || ''
-          }));
-
-          document.getElementById('syncBanner').textContent = `Synced ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} • Live Sheet`;
-          renderAll();
-          if (notify) showNotice('Synced all 5 tabs (enquiries, quotes, jobs, staff, customers) from Google Sheets.');
-        } else {
-          if (notify) showNotice('Apps Script returned an unexpected response—check your deployment version.');
-        }
-      } catch (err) {
-        console.error(err);
-        if (notify) showNotice('Could not refresh from Apps Script—check deployment or network.');
+      const staffSel = document.getElementById('filterStaffSelect');
+      if (staffSel && [...staffSel.options].some(o => o.value === staffValue)) {
+        staffSel.value = staffValue;
       }
+
+      switchTab('tracker');
+    }
+
+    function setRefreshingIndicator(active) {
+      const icon = document.getElementById('refreshIcon');
+      const btn = document.getElementById('refreshDataBtn');
+      if (icon) icon.classList.toggle('animate-spin', active);
+      if (btn) btn.disabled = active;
+    }
+
+    function refreshFromBackend(notify = false) {
+      if (refreshInFlightPromise) {
+        return refreshInFlightPromise;
+      }
+
+      setRefreshingIndicator(true);
+
+      refreshInFlightPromise = (async () => {
+        try {
+          const res = await fetch(`${WEB_APP_URL}?action=getHubData`);
+          const data = await res.json();
+
+          if (data && data.result === 'success') {
+            if (Array.isArray(data.staff) && data.staff.length > 0) {
+              state.staff = data.staff;
+            }
+            state.customers = Array.isArray(data.customers) ? data.customers : [];
+            state.enquiries = Array.isArray(data.enquiries) ? data.enquiries : [];
+            state.quotes = Array.isArray(data.quotes) ? data.quotes : [];
+            state.jobs = (Array.isArray(data.jobs) ? data.jobs : []).map(j => {
+              const jobId = j.jobId || '';
+              const backendPaymentStatus = j.paymentStatus || 'Outstanding';
+              const isBackendPaid = String(backendPaymentStatus).trim().toLowerCase() === 'paid';
+              if (isBackendPaid) {
+                localChaserState.delete(jobId);
+              }
+              const localFallback = !isBackendPaid ? localChaserState.get(jobId) : null;
+
+              return {
+                jobId,
+                quoteId: j.quoteId || '',
+                jobDateTime: j.bookedDate || j.jobDateTime || '',
+                jobStatus: j.jobStatus || 'Booked',
+                jobStaff: j.jobStaff || '',
+                jobDetails: j.jobDetails || '',
+                jobPrice: j.jobPrice || '',
+                jobPaymentStatus: (localFallback && !j.lastChasedAt && String(backendPaymentStatus).trim().toLowerCase() === 'invoice sent')
+                  ? localFallback.paymentStatus
+                  : backendPaymentStatus,
+                customerId: j.customerId || '',
+                name: j.name || '',
+                email: j.email || '',
+                phone: j.phone || '',
+                address: j.address || '',
+                invoiceSentAt: j.invoiceSentAt || '',
+                invoiceSentDays: j.invoiceSentDays,
+                lastChasedAt: j.lastChasedAt || (localFallback ? localFallback.lastChasedAt : ''),
+                lastChasedDays: (typeof j.lastChasedDays === 'number' && !isNaN(j.lastChasedDays))
+                  ? j.lastChasedDays
+                  : undefined,
+                chaserCount: Number(j.chaserCount || (localFallback ? localFallback.chaserCount : 0)) || 0
+              };
+            });
+
+            isHomeDataReady = true;
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('lastSyncedLabel').textContent = `Synced at ${nowStr}`;
+            renderAll();
+            if (notify) showNotice('Refreshed data from Google Sheets.');
+          } else {
+            isHomeDataReady = true;
+            syncHomeLoadingView();
+            if (notify) showNotice('Apps Script returned an unexpected response.');
+          }
+        } catch (err) {
+          console.error(err);
+          isHomeDataReady = true;
+          syncHomeLoadingView();
+          document.getElementById('lastSyncedLabel').textContent = 'Offline / check connection';
+          if (notify) showNotice('Could not refresh from Google Sheets.');
+        } finally {
+          setRefreshingIndicator(false);
+          refreshInFlightPromise = null;
+        }
+      })();
+
+      return refreshInFlightPromise;
     }
 
     function populateStaffSelectors() {
       const filterSel = document.getElementById('filterStaffSelect');
-      const modalSel = document.getElementById('jobStaffSelect');
+      const adminSel = document.getElementById('adminStaffSelect');
 
       const prevFilter = filterSel.value;
-      const prevModal = modalSel.value;
+      const prevAdmin = adminSel.value;
 
       filterSel.innerHTML = `<option value="ALL">All Staff</option><option value="UNASSIGNED">Unassigned Only</option>` +
-        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+        state.staff.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
 
-      modalSel.innerHTML = `<option value="">-- Unassigned --</option>` +
-        state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      adminSel.innerHTML = state.staff.map((s, idx) => {
+        const val = s.staffId || s.name || String(idx);
+        const label = s.email ? `${s.name} (${s.email})` : s.name;
+        return `<option value="${esc(val)}">${esc(label)}</option>`;
+      }).join('');
 
       if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
-      if ([...modalSel.options].some(o => o.value === prevModal)) modalSel.value = prevModal;
+      if ([...adminSel.options].some(o => o.value === prevAdmin)) adminSel.value = prevAdmin;
+
+      updateAdminEmailHint();
+    }
+
+    function updateAdminEmailHint() {
+      const adminSel = document.getElementById('adminStaffSelect');
+      const hint = document.getElementById('adminSelectedEmailHint');
+      const selected = state.staff.find(s => (s.staffId || s.name) === adminSel.value);
+      hint.textContent = selected && selected.email ? `Sends to: ${selected.email}` : 'No email found on row';
+    }
+
+    async function handleSendPasswordReset(e) {
+      e.preventDefault();
+      const adminSel = document.getElementById('adminStaffSelect');
+      const btn = document.getElementById('resetPasswordBtn');
+      const selected = state.staff.find(s => (s.staffId || s.name) === adminSel.value);
+
+      if (!selected || !selected.email) {
+        showNotice('Selected staff row does not have an email address.');
+        return;
+      }
+
+      btn.disabled = true;
+      showNotice(`Sending password reset email to ${selected.email}...`);
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'requestPasswordReset');
+        payload.append('staffId', selected.staffId || '');
+        payload.append('staffName', selected.name || '');
+        payload.append('email', selected.email || '');
+        payload.append('resetBaseUrl', RESET_PAGE_BASE_URL);
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          showNotice(`Password reset link sent to ${selected.email}.`);
+          refreshFromBackend(false);
+        } else {
+          showNotice(`Could not send reset email: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice('Network error requesting password reset.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function checkResetTokenInUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get('resetToken') || '').trim();
+      if (token) {
+        activeResetToken = token;
+        document.getElementById('ownerView').classList.add('hidden');
+        document.getElementById('resetPasswordView').classList.remove('hidden');
+      }
+    }
+
+    function clearResetTokenAndReturn() {
+      activeResetToken = '';
+      const url = new URL(window.location.href);
+      url.searchParams.delete('resetToken');
+      window.history.replaceState({}, '', url.toString());
+      document.getElementById('resetPasswordView').classList.add('hidden');
+      document.getElementById('ownerView').classList.remove('hidden');
+      document.getElementById('resetFormError').classList.add('hidden');
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('confirmPasswordInput').value = '';
+      refreshFromBackend(false);
+    }
+
+    async function handleCompletePasswordReset(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('resetFormError');
+      const newPw = document.getElementById('newPasswordInput').value;
+      const confirmPw = document.getElementById('confirmPasswordInput').value;
+      const btn = document.getElementById('submitResetPasswordBtn');
+
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (newPw !== confirmPw) {
+        errEl.textContent = 'New password and confirmation do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!activeResetToken) {
+        errEl.textContent = 'Missing reset token. Please use the link from your email.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'completePasswordReset');
+        payload.append('resetToken', activeResetToken);
+        payload.append('newPassword', newPw);
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          clearResetTokenAndReturn();
+          showNotice('Password updated. You can now log in to the Staff Portal with your new password.');
+        } else {
+          errEl.textContent = (result && (result.message || result.error)) || 'Could not reset password.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = 'Network error updating password.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function parsePriceNumber(val) {
@@ -358,30 +928,249 @@
       return isNaN(n) ? 0 : n;
     }
 
+    function formatCurrencyGBP(num) {
+      const safeNum = isNaN(num) ? 0 : num;
+      return `£${safeNum.toFixed(2).replace(/\.00$/, '')}`;
+    }
+
+    function rerenderUnpaidSummary() {
+      const unpaidJobs = getOutstandingInvoicedJobs();
+      const unpaidTotal = unpaidJobs.reduce((sum, j) => sum + parsePriceNumber(j.jobPrice), 0);
+      document.getElementById('kpiUnpaid').textContent = formatCurrencyGBP(unpaidTotal);
+      renderHomeUnpaidTable(unpaidJobs, unpaidTotal);
+    }
+
+    async function triggerInvoiceChase(jobId) {
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!job || chasingJobIds.has(jobId)) return;
+
+      if (!job.email) {
+        showNotice(`Cannot send chaser for ${jobId}—no customer email on file.`);
+        return;
+      }
+
+      const prevState = {
+        jobPaymentStatus: job.jobPaymentStatus,
+        lastChasedAt: job.lastChasedAt,
+        lastChasedDays: job.lastChasedDays,
+        chaserCount: job.chaserCount || 0
+      };
+
+      const nextChaserNumber = (Number(job.chaserCount) || 0) + 1;
+      const nextStatusLabel = nextChaserNumber > 1 ? `Chaser ${nextChaserNumber} Sent` : 'Chaser Sent';
+      const nowIso = new Date().toISOString();
+
+      chasingJobIds.add(jobId);
+      rerenderUnpaidSummary();
+      showNotice(`Sending payment chaser for ${jobId} to ${job.email}...`);
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'sendInvoiceChase');
+        payload.append('jobId', job.jobId);
+        payload.append('name', job.name || '');
+        payload.append('email', job.email || '');
+        payload.append('address', job.address || '');
+        payload.append('bookedDate', job.jobDateTime || '');
+        payload.append('jobDetails', job.jobDetails || '');
+        payload.append('jobPrice', job.jobPrice || '');
+        payload.append('invoiceSentAt', job.invoiceSentAt || '');
+        payload.append('lastChasedAt', job.lastChasedAt || '');
+        payload.append('chaserCount', String(nextChaserNumber));
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          const updatedStatus = result.paymentStatus || nextStatusLabel;
+          const updatedChasedAt = result.lastChasedAt || nowIso;
+          const updatedCount = Number(result.chaserCount || nextChaserNumber) || nextChaserNumber;
+
+          job.jobPaymentStatus = updatedStatus;
+          job.lastChasedAt = updatedChasedAt;
+          job.lastChasedDays = 0;
+          job.chaserCount = updatedCount;
+
+          localChaserState.set(jobId, {
+            paymentStatus: updatedStatus,
+            lastChasedAt: updatedChasedAt,
+            chaserCount: updatedCount
+          });
+
+          renderAll();
+          showNotice(`Payment chaser sent to ${job.email} for ${job.jobId}.`);
+          await refreshFromBackend(false);
+        } else {
+          Object.assign(job, prevState);
+          rerenderUnpaidSummary();
+          showNotice(`Could not send chaser: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        Object.assign(job, prevState);
+        rerenderUnpaidSummary();
+        showNotice(`Network error sending chaser for ${jobId}.`);
+      } finally {
+        chasingJobIds.delete(jobId);
+        rerenderUnpaidSummary();
+      }
+    }
+
+    function renderHomeUnpaidTable(unpaidJobs, unpaidTotal) {
+      const container = document.getElementById('homeUnpaidTableContainer');
+      if (!container) return;
+
+      if (!unpaidJobs || unpaidJobs.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">No completed jobs with an invoice sent awaiting payment right now.</div>`;
+        return;
+      }
+
+      const rowsHtml = unpaidJobs.map(j => {
+        const numPrice = parsePriceNumber(j.jobPrice);
+        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : formatCurrencyGBP(numPrice);
+        const rawPayment = String(j.jobPaymentStatus || 'Invoice Sent').trim();
+        const paymentLower = rawPayment.toLowerCase();
+
+        const isChaserSent = paymentLower.includes('chaser sent');
+        const isInvoiceSent = paymentLower === 'invoice sent';
+
+        const daysSinceInvoice = getDaysSinceInvoiceSent(j);
+        const daysSinceChaser = getDaysSinceLastChaser(j);
+
+        let isOverdueSevenDays = false;
+        let ageLabelHtml = '';
+
+        if (isChaserSent) {
+          const activeDays = daysSinceChaser !== null ? daysSinceChaser : 0;
+          isOverdueSevenDays = activeDays >= CHASE_THRESHOLD_DAYS;
+          const ageText = formatDaysAgoText(activeDays);
+          ageLabelHtml = `<span class="text-xs font-medium ${isOverdueSevenDays ? 'text-red-700 font-semibold' : 'text-slate-600'} ml-1.5">• ${esc(ageText)}</span>`;
+        } else if (isInvoiceSent) {
+          if (daysSinceInvoice !== null) {
+            isOverdueSevenDays = daysSinceInvoice >= CHASE_THRESHOLD_DAYS;
+            const ageText = formatDaysAgoText(daysSinceInvoice);
+            ageLabelHtml = `<span class="text-xs font-medium ${isOverdueSevenDays ? 'text-red-700 font-semibold' : 'text-slate-500'} ml-1.5">• ${esc(ageText)}</span>`;
+          } else {
+            ageLabelHtml = `<span class="text-xs text-slate-400 ml-1.5">• Sent date not logged</span>`;
+          }
+        }
+
+        const isChasing = chasingJobIds.has(j.jobId);
+        const buttonLabel = isChasing
+          ? 'Sending...'
+          : (isChaserSent ? 'Send 2nd Chaser' : 'Send Chaser');
+
+        const actionCellHtml = isOverdueSevenDays
+          ? `
+            <button type="button" ${isChasing ? 'disabled' : ''} onclick="triggerInvoiceChase('${esc(j.jobId)}')" class="text-xs font-bold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg">
+              ${buttonLabel}
+            </button>
+          `
+          : '';
+
+        const badgeClass = isOverdueSevenDays
+          ? 'bg-red-50 text-red-800'
+          : isChaserSent
+            ? 'bg-sky-50 text-sky-800'
+            : 'bg-amber-50 text-amber-800';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${esc(j.jobId || 'JOB')}</td>
+            <td class="px-4 py-3 font-semibold text-slate-800">${esc(j.name || 'Customer')}</td>
+            <td class="px-4 py-3 text-slate-500">${esc(j.address || 'No address')}${j.jobDateTime ? ` • ${esc(j.jobDateTime)}` : ''}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-xs font-semibold ${badgeClass} px-2.5 py-1 rounded-full">${esc(rawPayment)}</span>
+              ${ageLabelHtml}
+            </td>
+            <td class="px-4 py-3 font-bold text-amber-800 text-right whitespace-nowrap">${esc(priceDisplay)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">${actionCellHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="px-4 py-2.5">Job</th>
+              <th class="px-4 py-2.5">Customer</th>
+              <th class="px-4 py-2.5">Address / Date</th>
+              <th class="px-4 py-2.5">Payment</th>
+              <th class="px-4 py-2.5 text-right">Amount</th>
+              <th class="px-4 py-2.5 text-right">Chase</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-50/70 border-t border-slate-200 font-bold text-slate-900">
+              <td colspan="4" class="px-4 py-3 text-xs uppercase text-slate-600">Total Unpaid / Chase (${unpaidJobs.length} ${unpaidJobs.length === 1 ? 'job' : 'jobs'})</td>
+              <td class="px-4 py-3 text-right text-amber-800 whitespace-nowrap">${formatCurrencyGBP(unpaidTotal)}</td>
+              <td class="px-4 py-3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
     function renderKPIs() {
-      const activeJobs = state.jobs.filter(j => String(j.jobStatus).toLowerCase() !== 'completed');
-      const assignedJobs = activeJobs.filter(j => Boolean(String(j.jobStaff || '').trim()));
-      const unpaidTotal = state.jobs
-        .filter(j => String(j.jobPaymentStatus || '').trim().toLowerCase() !== 'paid')
-        .reduce((sum, j) => sum + parsePriceNumber(j.jobPrice), 0);
+      syncHomeLoadingView();
+
+      const jobIdMap = getJobIdsByQuoteRef();
+      const openJobs = state.jobs.filter(j => !isJobCompleted(j));
+      const unassignedOpenCount = openJobs.filter(j => !String(j.jobStaff || '').trim()).length;
+      const unpaidJobs = getOutstandingInvoicedJobs();
+      const unpaidTotal = unpaidJobs.reduce((sum, j) => sum + parsePriceNumber(j.jobPrice), 0);
 
       const openEnquiries = state.enquiries.filter(e => !/^quoted/i.test(String(e.status || '').trim()));
-      const openQuotes = state.quotes.filter(q => !['accepted', 'rejected'].includes(String(q.status || '').trim().toLowerCase()));
+      const visibleQuotes = state.quotes.filter(q => isQuoteEligibleForQuotesSection(q, jobIdMap));
 
-      document.getElementById('kpiJobs').textContent = activeJobs.length;
-      document.getElementById('kpiAssigned').textContent = assignedJobs.length;
-      document.getElementById('kpiUnpaid').textContent = `£${unpaidTotal.toFixed(2).replace(/\.00$/, '')}`;
-      document.getElementById('kpiPipeline').textContent = openEnquiries.length + openQuotes.length;
-      document.getElementById('customerCount').textContent = state.customers.length;
-      document.getElementById('staffCount').textContent = state.staff.length;
+      document.getElementById('kpiJobs').textContent = openJobs.length;
+      document.getElementById('unassignedPill').textContent = `${unassignedOpenCount} unassigned`;
+      document.getElementById('kpiOpenEnquiries').textContent = openEnquiries.length;
+      document.getElementById('kpiOpenQuotes').textContent = visibleQuotes.length;
+      document.getElementById('kpiUnpaid').textContent = formatCurrencyGBP(unpaidTotal);
+
+      setTabLabelWithOptionalCount('tab-enquiries', 'Enquiries', state.enquiries.length);
+      setTabLabelWithOptionalCount('tab-quotes', 'Quotes', visibleQuotes.length);
+
+      renderHomeUnpaidTable(unpaidJobs, unpaidTotal);
+    }
+
+    function beginReassignJob(jobId) {
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!job || isJobCompleted(job)) return;
+      reassigningJobIds.add(jobId);
+      renderJobTracker();
+    }
+
+    function cancelReassignJob(jobId) {
+      reassigningJobIds.delete(jobId);
+      renderJobTracker();
+    }
+
+    function confirmReassignJob(jobId) {
+      const selectEl = document.getElementById(`staff-select-${jobId}`);
+      const chosenStaff = selectEl ? selectEl.value : '';
+      reassigningJobIds.delete(jobId);
+      assignStaffToJob(jobId, chosenStaff);
     }
 
     async function assignStaffToJob(jobId, staffName) {
       const job = state.jobs.find(j => j.jobId === jobId);
       if (!job) return;
 
+      if (isJobCompleted(job)) {
+        showNotice(`${job.jobId} is completed—assigned staff cannot be changed.`);
+        renderJobTracker();
+        return;
+      }
+
       const previousStaff = job.jobStaff;
       job.jobStaff = staffName;
+      reassigningJobIds.delete(jobId);
       renderAll();
       showNotice(`Saving assignment (${staffName || 'Unassigned'}) for ${job.jobId}...`);
 
@@ -410,88 +1199,444 @@
       }
     }
 
-    async function markJobPaidFromHub(jobId) {
-      const job = state.jobs.find(j => j.jobId === jobId);
-      if (!job) return;
+    function renderJobRowHtml(j) {
+      const completed = isJobCompleted(j);
+      const alreadyAllocated = Boolean(String(j.jobStaff || '').trim());
+      const isReassigning = !completed && alreadyAllocated && reassigningJobIds.has(j.jobId);
+      const lockStaffSelect = completed || (alreadyAllocated && !isReassigning);
+      const lockTitle = completed
+        ? 'Completed jobs cannot be reassigned'
+        : alreadyAllocated
+          ? (isReassigning ? 'Choose new staff member and click Confirm' : 'Click Reassign to change allocated staff')
+          : 'Allocate staff to this job';
 
-      showNotice(`Logging ${jobId} as Completed & Paid in sheet...`);
+      const staffOptions = [`<option value="">Unassigned</option>`].concat(
+        state.staff.map(s => `<option value="${esc(s.name)}" ${j.jobStaff === s.name ? 'selected' : ''}>${esc(s.name)}</option>`)
+      ).join('');
+
+      const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
+      const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : '';
+      const hasQuoteId = Boolean(String(j.quoteId || '').trim());
+
+      let actionButtonsHtml = '';
+      if (!completed && alreadyAllocated) {
+        if (isReassigning) {
+          actionButtonsHtml = `
+            <button type="button" onclick="confirmReassignJob('${esc(j.jobId)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl">
+              Confirm
+            </button>
+            <button type="button" onclick="cancelReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-2 rounded-xl">
+              Cancel
+            </button>
+          `;
+        } else {
+          actionButtonsHtml = `
+            <button type="button" onclick="beginReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-3 py-2 rounded-xl">
+              Reassign
+            </button>
+          `;
+        }
+      }
+
+      return `
+        <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-900 text-sm">${esc(j.jobId || 'JOB')}</span>
+              ${hasQuoteId ? `<span class="text-xs font-semibold bg-sky-50 text-sky-800 px-2 py-0.5 rounded-full">Quote Sent (${esc(j.quoteId)})</span>` : ''}
+              <span class="font-semibold text-slate-800 text-sm">${esc(j.name || 'Customer')}</span>
+              ${priceDisplay ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">${esc(priceDisplay)}</span>` : ''}
+              <span class="text-xs font-semibold ${completed ? 'bg-slate-200 text-slate-800' : 'bg-emerald-100 text-emerald-800'} px-2 py-0.5 rounded-full">${esc(j.jobStatus || 'Booked')}</span>
+              <span class="text-xs font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'} px-2 py-0.5 rounded-full">${esc(j.jobPaymentStatus || 'Outstanding')}</span>
+            </div>
+            <p class="text-xs text-slate-500">${esc(j.address || 'No address')} ${j.jobDateTime ? '• ' + esc(j.jobDateTime) : ''}</p>
+            ${j.jobDetails ? `<p class="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">${esc(j.jobDetails.replace(/\n/g, ' • '))}</p>` : ''}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              id="staff-select-${esc(j.jobId)}"
+              ${lockStaffSelect ? `disabled title="${esc(lockTitle)}"` : `title="${esc(lockTitle)}"`}
+              ${!alreadyAllocated ? `onchange="assignStaffToJob('${esc(j.jobId)}', this.value)"` : ''}
+              class="text-xs font-semibold border ${isReassigning ? 'border-emerald-600 ring-2 ring-emerald-500/20 bg-white text-slate-900' : 'border-slate-300'} rounded-xl px-2.5 py-2 ${lockStaffSelect ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'}">
+              ${staffOptions}
+            </select>
+            ${actionButtonsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJobChunkHtml(title, badgeText, badgeClass, jobsList, emptyMessage) {
+      const rowsHtml = jobsList.length > 0
+        ? `<div class="divide-y divide-slate-100">${jobsList.map(renderJobRowHtml).join('')}</div>`
+        : `<div class="p-6 text-center text-xs text-slate-500">${esc(emptyMessage)}</div>`;
+
+      return `
+        <div>
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-700">${esc(title)}</span>
+            <span class="text-xs font-bold ${badgeClass} px-2.5 py-0.5 rounded-full">${esc(badgeText)}</span>
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function renderJobTracker() {
+      const statusFilter = document.getElementById('filterStatusSelect').value;
+      const staffFilter = document.getElementById('filterStaffSelect').value;
+
+      const staffFiltered = state.jobs.filter(j => {
+        const assigned = String(j.jobStaff || '').trim();
+        if (staffFilter === 'UNASSIGNED' && assigned) return false;
+        if (staffFilter !== 'ALL' && staffFilter !== 'UNASSIGNED' && assigned !== staffFilter) return false;
+        return true;
+      });
+
+      const board = document.getElementById('jobsBoard');
+
+      if (statusFilter === 'ALL') {
+        const openJobs = staffFiltered.filter(j => !isJobCompleted(j));
+        const closedJobs = staffFiltered.filter(j => isJobCompleted(j));
+
+        if (openJobs.length === 0 && closedJobs.length === 0) {
+          board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs match the active filter.</div>`;
+          return;
+        }
+
+        board.innerHTML =
+          renderJobChunkHtml(
+            'Open Jobs',
+            `${openJobs.length} ${openJobs.length === 1 ? 'job' : 'jobs'}`,
+            'bg-emerald-100 text-emerald-800',
+            openJobs,
+            'No open jobs for this filter.'
+          ) +
+          renderJobChunkHtml(
+            'Closed / Completed Jobs',
+            `${closedJobs.length} ${closedJobs.length === 1 ? 'job' : 'jobs'}`,
+            'bg-slate-200 text-slate-800',
+            closedJobs,
+            'No closed jobs for this filter.'
+          );
+        return;
+      }
+
+      const filtered = staffFiltered.filter(j => {
+        const completed = isJobCompleted(j);
+        if (statusFilter === 'OPEN') return !completed;
+        if (statusFilter === 'COMPLETED') return completed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs match the active filter.</div>`;
+        return;
+      }
+
+      board.innerHTML = `<div class="divide-y divide-slate-100">${filtered.map(renderJobRowHtml).join('')}</div>`;
+    }
+
+    function inspectEnquiryChain(enqId) {
+      selectedEnquiryId = enqId;
+      renderEnquiries();
+    }
+
+    function renderEnquiriesChainPanel() {
+      const badge = document.getElementById('selectedEnqBadge');
+      const panel = document.getElementById('enquiryChainPanel');
+      const enq = state.enquiries.find(item => (item.enquiryId || item.id) === selectedEnquiryId) || state.enquiries[0];
+
+      if (!enq) {
+        badge.textContent = 'None';
+        panel.innerHTML = `<p class="text-slate-500">No enquiries available.</p>`;
+        return;
+      }
+
+      const id = enq.enquiryId || enq.id;
+      badge.textContent = id;
+
+      const mailtoLink = enq.email
+        ? `mailto:${encodeURIComponent(enq.email)}?subject=${encodeURIComponent('Re: Garden Enquiry (' + id + ') — Gardens by Chris')}`
+        : '';
+
+      panel.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="font-bold text-slate-900 text-sm">${esc(enq.name || 'Customer')}</div>
+          <div><strong>Email:</strong> ${esc(enq.email || 'Not provided')}</div>
+          <div><strong>Phone:</strong> ${esc(enq.phone || 'Not provided')}</div>
+          <div><strong>Address:</strong> ${esc(enq.address || 'Not provided')}</div>
+          <div><strong>Status:</strong> ${esc(enq.status || 'New')}</div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold uppercase text-[11px] text-slate-500">Logged Enquiry &amp; Thread Notes</div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 text-slate-700 leading-relaxed whitespace-pre-line">${esc(enq.notes || 'No enquiry notes recorded.')}</div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          ${mailtoLink ? `
+            <a href="${mailtoLink}" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Reply via Email</span>
+            </a>
+          ` : ''}
+          <button type="button" onclick="actionEnquiryToQuote('${esc(id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
+            Action to Quote
+          </button>
+        </div>
+      `;
+    }
+
+    function renderEnquiries() {
+      document.getElementById('enquiriesCountBadge').textContent = state.enquiries.length;
+      const enqBoard = document.getElementById('enquiriesBoard');
+
+      if (state.enquiries.length === 0) {
+        enqBoard.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No enquiries found.</p>`;
+        renderEnquiriesChainPanel();
+        return;
+      }
+
+      const activeId = selectedEnquiryId || (state.enquiries[0].enquiryId || state.enquiries[0].id);
+
+      enqBoard.innerHTML = state.enquiries.map(e => {
+        const id = e.enquiryId || e.id;
+        const isSelected = id === activeId;
+        const mailtoLink = e.email
+          ? `mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent('Re: Garden Enquiry (' + id + ') — Gardens by Chris')}`
+          : '';
+
+        return `
+          <div class="border ${isSelected ? 'border-emerald-500 bg-emerald-50/20' : 'border-slate-200'} rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${esc(id)} • ${esc(e.name || 'Customer')}</span>
+                <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">${esc(e.status || 'New')}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="inspectEnquiryChain('${esc(id)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-1.5 rounded-lg">
+                  Chain / Notes
+                </button>
+                ${mailtoLink ? `
+                  <a href="${mailtoLink}" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-1.5 rounded-lg">
+                    Email
+                  </a>
+                ` : ''}
+                <button type="button" onclick="actionEnquiryToQuote('${esc(id)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg">
+                  Create Quote →
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500">${esc([e.address, e.phone, e.email].filter(Boolean).join(' • ') || 'No contact details')}</p>
+            ${e.notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg">${esc(e.notes)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      renderEnquiriesChainPanel();
+    }
+
+    function addQuoteLineItem(description = '', price = '') {
+      const container = document.getElementById('quoteLineItems');
+      const row = document.createElement('div');
+      row.className = 'quote-line-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Work item (e.g. Hedge trim & waste removal)" value="${esc(description)}"
+          oninput="recalculateQuoteTotalFromLines()"
+          class="q-item-desc sm:col-span-8 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+        <input type="text" placeholder="£60" value="${esc(price)}"
+          oninput="recalculateQuoteTotalFromLines()"
+          class="q-item-price sm:col-span-3 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        <button type="button" onclick="removeQuoteLineRow(this)" class="sm:col-span-1 text-slate-400 hover:text-red-600 text-xs font-bold py-1">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeQuoteLineRow(btn) {
+      const container = document.getElementById('quoteLineItems');
+      if (container.children.length > 1) {
+        btn.closest('.quote-line-row').remove();
+        recalculateQuoteTotalFromLines();
+      }
+    }
+
+    function recalculateQuoteTotalFromLines() {
+      const rows = document.querySelectorAll('#quoteLineItems .quote-line-row');
+      let sum = 0;
+      let anyPrice = false;
+      rows.forEach(r => {
+        const raw = r.querySelector('.q-item-price').value.trim();
+        const num = parseFloat(raw.replace(/[^0-9.]/g, ''));
+        if (!isNaN(num)) {
+          sum += num;
+          anyPrice = true;
+        }
+      });
+      if (anyPrice) {
+        document.getElementById('qTotalPrice').value = `£${sum.toFixed(2).replace(/\.00$/, '')}`;
+      }
+    }
+
+    function setQuoteLinesFromText(rawText) {
+      const container = document.getElementById('quoteLineItems');
+      container.innerHTML = '';
+      const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        addQuoteLineItem('', '');
+        return;
+      }
+      lines.forEach(line => {
+        const m = line.match(/^(.*?)\s*[-–—:]\s*(£\s*\d+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?\s*GBP)$/i);
+        if (m) {
+          addQuoteLineItem(m[1].trim(), m[2].trim());
+        } else {
+          addQuoteLineItem(line, '');
+        }
+      });
+    }
+
+    function buildFormattedJobDetailsFromLines() {
+      const rows = document.querySelectorAll('#quoteLineItems .quote-line-row');
+      const lines = [];
+      rows.forEach(r => {
+        const desc = r.querySelector('.q-item-desc').value.trim();
+        const price = r.querySelector('.q-item-price').value.trim();
+        if (desc && price) {
+          const cleanPrice = price.startsWith('£') ? price : `£${price}`;
+          lines.push(`${desc} — ${cleanPrice}`);
+        } else if (desc) {
+          lines.push(desc);
+        }
+      });
+      return lines.join('\n');
+    }
+
+    function resetQuoteBuilder() {
+      document.getElementById('qSourceType').value = 'new';
+      document.getElementById('qSourceId').value = '';
+      document.getElementById('qEnquiryId').value = '';
+      document.getElementById('qQuoteId').value = '';
+      document.getElementById('qCustName').value = '';
+      document.getElementById('qCustEmail').value = '';
+      document.getElementById('qCustPhone').value = '';
+      document.getElementById('qCustAddress').value = '';
+      document.getElementById('qProposedDate').value = '';
+      document.getElementById('qTotalPrice').value = '';
+      document.getElementById('qPersonalMessage').value = '';
+      document.getElementById('qRefBadge').value = 'New Quote';
+      setQuoteLinesFromText('');
+    }
+
+    function actionEnquiryToQuote(enqId) {
+      const enq = state.enquiries.find(item => (item.enquiryId || item.id) === enqId);
+      if (!enq) return;
+
+      const id = enq.enquiryId || enq.id;
+      document.getElementById('qSourceType').value = 'enquiry_response';
+      document.getElementById('qSourceId').value = id;
+      document.getElementById('qEnquiryId').value = id;
+      document.getElementById('qQuoteId').value = enq.quoteId || '';
+      document.getElementById('qCustName').value = enq.name || '';
+      document.getElementById('qCustEmail').value = enq.email || '';
+      document.getElementById('qCustPhone').value = enq.phone || '';
+      document.getElementById('qCustAddress').value = enq.address || '';
+      document.getElementById('qProposedDate').value = enq.jobDate || '';
+      document.getElementById('qTotalPrice').value = enq.jobPrice || '';
+      document.getElementById('qPersonalMessage').value = '';
+      document.getElementById('qRefBadge').value = enq.quoteId ? `${id} → ${enq.quoteId}` : `From ${id}`;
+
+      setQuoteLinesFromText(enq.jobDetails || enq.notes || '');
+      switchTab('quotes');
+      showNotice(`Loaded enquiry ${id} into Quote Creator.`);
+    }
+
+    function loadQuoteIntoBuilder(quoteId) {
+      const q = state.quotes.find(item => (item.quoteId || item.id) === quoteId);
+      if (!q) return;
+
+      const id = q.quoteId || q.id;
+      document.getElementById('qSourceType').value = q.enquiryId ? 'enquiry_response' : 'quote_request';
+      document.getElementById('qSourceId').value = id;
+      document.getElementById('qEnquiryId').value = q.enquiryId || '';
+      document.getElementById('qQuoteId').value = id;
+      document.getElementById('qCustName').value = q.name || '';
+      document.getElementById('qCustEmail').value = q.email || '';
+      document.getElementById('qCustPhone').value = q.phone || '';
+      document.getElementById('qCustAddress').value = q.address || '';
+      document.getElementById('qProposedDate').value = q.jobDate || '';
+      document.getElementById('qTotalPrice').value = q.jobPrice || '';
+      document.getElementById('qPersonalMessage').value = '';
+      document.getElementById('qRefBadge').value = q.quoteIdDisplay || id;
+
+      setQuoteLinesFromText(q.jobDetails || '');
+      switchTab('quotes');
+      showNotice(`Loaded quote ${id} into Quote Creator.`);
+    }
+
+    async function handleQuoteSubmit(e, isDraft = false) {
+      if (e) e.preventDefault();
+
+      const name = document.getElementById('qCustName').value.trim();
+      const email = document.getElementById('qCustEmail').value.trim();
+      const address = document.getElementById('qCustAddress').value.trim();
+      const totalPrice = document.getElementById('qTotalPrice').value.trim();
+
+      if (!name || !email || !address) {
+        showNotice('Customer name, email, and property address are required for a quote.');
+        return;
+      }
+      if (!isDraft && !totalPrice) {
+        showNotice('Please enter a total price before sending a quote.');
+        return;
+      }
+
+      const sendBtn = document.getElementById('sendQuoteBtn');
+      const draftBtn = document.getElementById('saveQuoteDraftBtn');
+      sendBtn.disabled = true;
+      draftBtn.disabled = true;
+
+      showNotice(isDraft ? 'Saving quote draft...' : `Sending quote email to ${email}...`);
 
       try {
+        const jobDetails = buildFormattedJobDetailsFromLines();
         const payload = new URLSearchParams();
-        payload.append('action', 'completeJob');
-        payload.append('jobId', job.jobId);
-        payload.append('name', job.name || '');
-        payload.append('email', job.email || '');
-        payload.append('address', job.address || '');
-        payload.append('bookedDate', job.jobDateTime || '');
-        payload.append('jobDetails', job.jobDetails || '');
-        payload.append('jobPrice', job.jobPrice || '');
+        payload.append('action', isDraft ? 'saveQuoteDraft' : 'saveQuote');
+        payload.append('sourceType', document.getElementById('qSourceType').value);
+        payload.append('sourceId', document.getElementById('qSourceId').value);
+        payload.append('enquiryId', document.getElementById('qEnquiryId').value);
+        payload.append('quoteId', document.getElementById('qQuoteId').value);
+        payload.append('name', name);
+        payload.append('email', email);
+        payload.append('phone', document.getElementById('qCustPhone').value.trim());
+        payload.append('address', address);
+        payload.append('quoteDate', document.getElementById('qProposedDate').value.trim());
+        payload.append('jobDetails', jobDetails);
+        payload.append('jobPrice', totalPrice);
+        payload.append('personalMessage', document.getElementById('qPersonalMessage').value.trim());
 
         const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
         const result = await res.json();
 
         if (result && result.result === 'success') {
-          showNotice(`✅ ${jobId} marked Completed & Paid on sheet!`);
+          document.getElementById('qQuoteId').value = result.quoteId || '';
+          document.getElementById('qRefBadge').value = result.quoteIdDisplay || result.quoteId || 'Saved';
           await refreshFromBackend(false);
+          showNotice(isDraft
+            ? `Saved draft ${result.quoteIdDisplay || result.quoteId}.`
+            : `Quote ${result.quoteId} saved${result.emailSent ? ' and emailed to ' + email : ''}.`
+          );
         } else {
-          showNotice(`Error updating ${jobId}: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+          showNotice(`Could not save quote: ${(result && (result.message || result.error)) || 'Unknown error'}`);
         }
       } catch (err) {
         console.error(err);
-        showNotice(`Network error updating ${jobId}.`);
+        showNotice('Network error saving quote.');
+      } finally {
+        sendBtn.disabled = false;
+        draftBtn.disabled = false;
       }
-    }
-
-    function renderDispatch() {
-      const filterVal = document.getElementById('filterStaffSelect').value;
-      const filtered = state.jobs.filter(j => {
-        const assigned = String(j.jobStaff || '').trim();
-        if (filterVal === 'ALL') return true;
-        if (filterVal === 'UNASSIGNED') return !assigned;
-        return assigned === filterVal;
-      });
-
-      const board = document.getElementById('jobsBoard');
-      if (filtered.length === 0) {
-        board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs in this view yet. Click <strong>Schedule / Assign Job</strong> or sync from your sheet.</div>`;
-        return;
-      }
-
-      board.innerHTML = filtered.map(j => {
-        const staffOptions = [`<option value="">Unassigned</option>`].concat(
-          state.staff.map(s => `<option value="${s.name}" ${j.jobStaff === s.name ? 'selected' : ''}>${s.name}</option>`)
-        ).join('');
-
-        const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
-        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : '';
-
-        return `
-          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-slate-900 text-sm">${j.jobId || 'JOB'}</span>
-                <span class="font-semibold text-slate-800 text-sm">${j.name || 'Customer'}</span>
-                ${priceDisplay ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">${priceDisplay}</span>` : ''}
-                <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">${j.jobStatus || 'Booked'}</span>
-                <span class="text-xs font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'} px-2 py-0.5 rounded-full">${j.jobPaymentStatus || 'Outstanding'}</span>
-              </div>
-              <p class="text-xs text-slate-500">${j.address || 'No address'} ${j.jobDateTime ? '• ' + j.jobDateTime : ''}</p>
-              ${j.jobDetails ? `<p class="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">${j.jobDetails.replace(/\n/g, ' • ')}</p>` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <select onchange="assignStaffToJob('${j.jobId}', this.value)" class="text-xs font-semibold border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
-                ${staffOptions}
-              </select>
-              ${!isPaid ? `
-                <button onclick="markJobPaidFromHub('${j.jobId}')" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl">
-                  Mark Paid
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     async function promoteQuoteToJob(quoteId) {
@@ -519,8 +1664,8 @@
 
         if (result && result.result === 'success') {
           await refreshFromBackend(false);
-          switchTab('dispatch');
-          showNotice(`✅ Created ${result.jobId} from ${quoteId} on Google Sheets—ready to assign staff.`);
+          switchTab('tracker', { skipRefresh: true });
+          showNotice(`Created ${result.jobId} from ${quoteId} on Google Sheets—moved to Job Tracker.`);
         } else {
           showNotice(`Error creating job: ${(result && (result.message || result.error)) || 'Unknown error'}`);
         }
@@ -530,56 +1675,197 @@
       }
     }
 
-    function renderQuotesAndEnquiries() {
-      document.getElementById('enquiriesCountBadge').textContent = state.enquiries.length;
-      document.getElementById('quotesCountBadge').textContent = state.quotes.length;
+    function renderQuotes() {
+      const filterVal = (document.getElementById('quoteFilterSelect')?.value || 'ALL').toUpperCase();
+      const jobIdMap = getJobIdsByQuoteRef();
 
-      const enqBoard = document.getElementById('enquiriesBoard');
-      enqBoard.innerHTML = state.enquiries.length === 0
-        ? `<p class="text-xs text-slate-500 py-4 text-center">No enquiries found on sheet.</p>`
-        : state.enquiries.map(e => `
-          <div class="border border-slate-200 rounded-xl p-3 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">${e.id} • ${e.name}</span>
-              <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">${e.status || 'New'}</span>
-            </div>
-            <p class="text-xs text-slate-500">${e.address || ''} ${e.phone ? '• ' + e.phone : ''}</p>
-            ${e.notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg">${e.notes}</p>` : ''}
-          </div>
-        `).join('');
+      const eligibleQuotes = state.quotes.filter(q => isQuoteEligibleForQuotesSection(q, jobIdMap));
+      const filtered = eligibleQuotes.filter(q => {
+        const st = String(q.status || '').trim().toLowerCase();
+        const isDraft = Boolean(q.isDraft) || st === 'draft' || st === 'drafted';
+        if (filterVal === 'DRAFT' && !isDraft) return false;
+        if (filterVal === 'REQUESTED' && isDraft) return false;
+        return true;
+      });
 
+      document.getElementById('quotesCountBadge').textContent = filtered.length;
       const qBoard = document.getElementById('quotesBoard');
-      qBoard.innerHTML = state.quotes.length === 0
-        ? `<p class="text-xs text-slate-500 py-4 text-center">No quotes found on sheet.</p>`
-        : state.quotes.map(q => {
-          const qId = q.quoteIdDisplay || q.quoteId || q.id;
-          const isAccepted = String(q.status || '').trim().toLowerCase() === 'accepted';
-          const priceDisplay = q.jobPrice ? (String(q.jobPrice).startsWith('£') ? q.jobPrice : `£${q.jobPrice}`) : '';
-          return `
-            <div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-bold text-slate-900">${qId} • ${q.name} ${priceDisplay ? '(' + priceDisplay + ')' : ''}</span>
-                  <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${q.status || 'Requested'}</span>
-                </div>
-                <p class="text-xs text-slate-500">${q.address || ''}</p>
-              </div>
-              ${!isAccepted ? `
-                <button onclick="promoteQuoteToJob('${q.quoteId || q.id}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl shrink-0">
-                  Make Job
-                </button>
-              ` : ''}
+
+      if (filtered.length === 0) {
+        qBoard.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No open quote requests or drafts.</p>`;
+        return;
+      }
+
+      qBoard.innerHTML = filtered.map(q => {
+        const qId = q.quoteIdDisplay || q.quoteId || q.id;
+        const cleanId = q.quoteId || q.id;
+        const priceDisplay = q.jobPrice ? (String(q.jobPrice).startsWith('£') ? q.jobPrice : `£${q.jobPrice}`) : '';
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="font-bold text-slate-900">${esc(qId)} • ${esc(q.name)} ${priceDisplay ? '(' + esc(priceDisplay) + ')' : ''}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">${esc(q.status || 'Requested')}</span>
             </div>
-          `;
-        }).join('');
+            <p class="text-xs text-slate-500">${esc(q.address || '')}</p>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button type="button" onclick="loadQuoteIntoBuilder('${esc(cleanId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-2.5 py-1.5 rounded-lg">
+                Edit in Builder
+              </button>
+              <button type="button" onclick="promoteQuoteToJob('${esc(cleanId)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg">
+                Make Job
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateInvoiceJobSelector(preferredJobId = '') {
+      const sel = document.getElementById('invJobSelect');
+      const prev = preferredJobId || sel.value;
+
+      if (state.jobs.length === 0) {
+        sel.innerHTML = `<option value="">-- No jobs available --</option>`;
+        return;
+      }
+
+      sel.innerHTML = state.jobs.map(j => {
+        const priceLabel = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : 'TBC';
+        return `<option value="${esc(j.jobId)}">${esc(j.jobId)} — ${esc(j.name || 'Customer')} (${esc(priceLabel)} • ${esc(j.jobPaymentStatus || 'Outstanding')})</option>`;
+      }).join('');
+
+      if (prev && [...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+      loadJobIntoInvoiceForm(sel.value);
+    }
+
+    function loadJobIntoInvoiceForm(jobId) {
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!job) return;
+      document.getElementById('invCustName').value = job.name || '';
+      document.getElementById('invCustEmail').value = job.email || '';
+      document.getElementById('invAddress').value = job.address || '';
+      document.getElementById('invAmount').value = job.jobPrice || '';
+      document.getElementById('invWorkCompleted').value = job.jobDetails || '';
+    }
+
+    function openJobInInvoices(jobId) {
+      switchTab('invoices');
+      populateInvoiceJobSelector(jobId);
+    }
+
+    async function handleInvoiceAction(e, mode) {
+      if (e) e.preventDefault();
+
+      const jobId = document.getElementById('invJobSelect').value;
+      const job = state.jobs.find(j => j.jobId === jobId);
+      if (!jobId || !job) {
+        showNotice('Please select a valid job first.');
+        return;
+      }
+
+      const isInvoice = mode === 'invoice';
+      const customerEmail = document.getElementById('invCustEmail').value.trim() || job.email || '';
+
+      if (isInvoice && !customerEmail) {
+        showNotice(`Cannot send invoice for ${jobId}—customer email address is missing.`);
+        return;
+      }
+
+      const paidBtn = document.getElementById('markCompletePaidBtn');
+      const invBtn = document.getElementById('sendInvoiceBtn');
+      paidBtn.disabled = true;
+      invBtn.disabled = true;
+
+      showNotice(isInvoice
+        ? `Marking ${jobId} complete and sending invoice to ${customerEmail}...`
+        : `Logging ${jobId} as Completed & Paid...`
+      );
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', isInvoice ? 'sendInvoice' : 'completeJob');
+        payload.append('jobId', job.jobId);
+        payload.append('name', document.getElementById('invCustName').value.trim() || job.name || '');
+        payload.append('email', customerEmail);
+        payload.append('address', document.getElementById('invAddress').value.trim() || job.address || '');
+        payload.append('bookedDate', job.jobDateTime || '');
+        payload.append('jobDetails', document.getElementById('invWorkCompleted').value.trim() || job.jobDetails || '');
+        payload.append('jobPrice', document.getElementById('invAmount').value.trim() || job.jobPrice || '');
+        if (isInvoice) {
+          payload.append('invoiceNote', document.getElementById('invNote').value.trim());
+        }
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          if (!isInvoice) {
+            localChaserState.delete(jobId);
+          }
+          await refreshFromBackend(false);
+          populateInvoiceJobSelector(jobId);
+          if (isInvoice) {
+            showNotice(result.emailSent
+              ? `${jobId} marked Completed and invoice sent to ${customerEmail}.`
+              : `${jobId} updated to Invoice Sent, but email failed: ${result.emailError || 'Check MailApp'}`
+            );
+          } else {
+            showNotice(`${jobId} marked Completed & Paid on sheet.`);
+          }
+        } else {
+          showNotice(`Error updating ${jobId}: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice(`Network error processing ${jobId}.`);
+      } finally {
+        paidBtn.disabled = false;
+        invBtn.disabled = false;
+      }
+    }
+
+    function renderInvoicesBoard() {
+      const board = document.getElementById('invoicesBoard');
+
+      if (state.jobs.length === 0) {
+        board.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No jobs available for invoicing.</p>`;
+        return;
+      }
+
+      board.innerHTML = state.jobs.map(j => {
+        const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
+        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : 'TBC';
+        const sentAtLabel = j.invoiceSentAt ? ` • Sent: ${j.invoiceSentAt}` : '';
+        const chasedAtLabel = j.lastChasedAt ? ` • Chased: ${j.lastChasedAt}` : '';
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-900">${esc(j.jobId)} • ${esc(j.name || 'Customer')}</span>
+                <span class="text-xs font-bold text-emerald-800 ml-1.5">${esc(priceDisplay)}</span>
+              </div>
+              <span class="text-xs font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'} px-2 py-0.5 rounded-full">
+                ${esc(j.jobStatus || 'Booked')} • ${esc(j.jobPaymentStatus || 'Outstanding')}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">${esc([j.address, j.email].filter(Boolean).join(' • ') || 'No contact info')}${esc(sentAtLabel)}${esc(chasedAtLabel)}</p>
+            <div class="flex justify-end">
+              <button type="button" onclick="openJobInInvoices('${esc(j.jobId)}')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg">
+                Select in Form
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCustomers() {
       const term = (document.getElementById('customerSearch').value || '').trim().toLowerCase();
-      const filtered = state.customers.filter(c =>
-        !term ||
-        [c.customerId, c.name, c.email, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(term))
-      );
+      const filtered = state.customers.filter(c => {
+        return !term || [c.customerId, c.name, c.email, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(term));
+      });
 
       const board = document.getElementById('customersBoard');
       board.innerHTML = filtered.length === 0
@@ -587,11 +1873,11 @@
         : filtered.map(c => `
           <div class="border border-slate-200 rounded-xl p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-900 text-sm">${c.name || 'Unnamed'}</span>
-              <span class="text-xs font-mono text-slate-400">${c.customerId || ''}</span>
+              <span class="font-bold text-slate-900 text-sm">${esc(c.name || 'Unnamed')}</span>
+              <span class="text-xs font-mono text-slate-400">${esc(c.customerId || '')}</span>
             </div>
-            <p class="text-xs text-slate-600">${c.address || 'No address'}</p>
-            <p class="text-xs text-slate-500">${[c.phone, c.email].filter(Boolean).join(' • ') || 'No contact info'}</p>
+            <p class="text-xs text-slate-600">${esc(c.address || 'No address')}</p>
+            <p class="text-xs text-slate-500">${esc([c.phone, c.email].filter(Boolean).join(' • ') || 'No contact info')}</p>
           </div>
         `).join('');
     }
@@ -604,8 +1890,8 @@
           <div class="border border-slate-200 rounded-xl p-4 space-y-2">
             <div class="flex items-center justify-between">
               <div>
-                <div class="font-bold text-slate-900 text-sm">${s.name}</div>
-                <div class="text-xs text-slate-500">${s.staffId} • ${s.phone || ''}</div>
+                <div class="font-bold text-slate-900 text-sm">${esc(s.name)}</div>
+                <div class="text-xs text-slate-500">${esc(s.staffId)} • ${esc(s.phone || '')}</div>
               </div>
               <span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full">
                 ${assignedJobs.length} ${assignedJobs.length === 1 ? 'job' : 'jobs'}
@@ -614,65 +1900,11 @@
             <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5">
               ${assignedJobs.length === 0
                 ? 'No jobs currently assigned.'
-                : assignedJobs.map(j => `<div>• <strong>${j.jobId}</strong> — ${j.name || 'Job'} (${j.jobStatus || 'Booked'} • ${j.jobPaymentStatus || 'Outstanding'})</div>`).join('')}
+                : assignedJobs.map(j => `<div>• <strong>${esc(j.jobId)}</strong> — ${esc(j.name || 'Job')} (${esc(j.jobStatus || 'Booked')} • ${esc(j.jobPaymentStatus || 'Outstanding')})</div>`).join('')}
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function openNewJobModal() {
-      populateStaffSelectors();
-      document.getElementById('jobModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeNewJobModal() {
-      document.getElementById('jobModal').classList.add('hidden');
-    }
-
-    async function handleCreateOrAssignJob(e) {
-      e.preventDefault();
-      const btn = document.getElementById('saveNewJobBtn');
-      btn.disabled = true;
-
-      const name = document.getElementById('jobCustName').value.trim();
-      const phone = document.getElementById('jobCustPhone').value.trim();
-      const email = document.getElementById('jobCustEmail').value.trim();
-      const address = document.getElementById('jobCustAddress').value.trim();
-      const rawDt = document.getElementById('jobDateTime').value.trim();
-      const formattedDt = rawDt ? rawDt.replace('T', ' ') : '';
-
-      try {
-        const payload = new URLSearchParams();
-        payload.append('action', 'createJob');
-        payload.append('name', name);
-        payload.append('phone', phone);
-        payload.append('email', email);
-        payload.append('address', address);
-        payload.append('jobDateTime', formattedDt);
-        payload.append('jobStatus', document.getElementById('jobStatusInput').value);
-        payload.append('jobStaff', document.getElementById('jobStaffSelect').value);
-        payload.append('jobDetails', document.getElementById('jobDetailsInput').value.trim());
-        payload.append('jobPrice', document.getElementById('jobPriceInput').value.trim());
-
-        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
-        const result = await res.json();
-
-        if (result && result.result === 'success') {
-          e.target.reset();
-          closeNewJobModal();
-          await refreshFromBackend(false);
-          showNotice(`✅ Saved ${result.jobId} for ${name} to Google Sheets.`);
-        } else {
-          showNotice(`Error saving job: ${(result && (result.message || result.error)) || 'Unknown error'}`);
-        }
-      } catch (err) {
-        console.error(err);
-        showNotice('Network error saving job to sheet.');
-      } finally {
-        btn.disabled = false;
-      }
     }
 
     function openNewCustomerModal() {
@@ -704,7 +1936,7 @@
           e.target.reset();
           closeNewCustomerModal();
           await refreshFromBackend(false);
-          showNotice(`✅ Customer saved (${result.customerId}) to Google Sheets.`);
+          showNotice(`Customer saved (${result.customerId}) to Google Sheets.`);
         } else {
           showNotice(`Error adding customer: ${(result && (result.message || result.error)) || 'Unknown error'}`);
         }
@@ -719,15 +1951,23 @@
     function renderAll() {
       populateStaffSelectors();
       renderKPIs();
-      renderDispatch();
-      renderQuotesAndEnquiries();
+      renderJobTracker();
+      renderEnquiries();
+      renderQuotes();
+      populateInvoiceJobSelector();
+      renderInvoicesBoard();
       renderCustomers();
       renderStaff();
       lucide.createIcons();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('adminStaffSelect').addEventListener('change', updateAdminEmailHint);
+      if (document.getElementById('quoteLineItems').children.length === 0) {
+        addQuoteLineItem('', '');
+      }
       renderAll();
+      checkResetTokenInUrl();
       refreshFromBackend(false);
     });
   </script>
