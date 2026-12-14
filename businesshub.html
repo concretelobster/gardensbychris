@@ -29,7 +29,11 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="switchTab('admin')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+        <button type="button" id="refreshDataBtn" onclick="refreshFromBackend({ notify: true, silent: false })" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh</span>
+        </button>
+        <button type="button" onclick="switchTab('admin')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
           <i data-lucide="shield" class="w-3.5 h-3.5"></i>
           <span>Admin</span>
         </button>
@@ -45,7 +49,7 @@
   <div id="noticeBar" class="hidden max-w-6xl mx-auto px-4 pt-4">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 shadow">
       <span id="noticeText"></span>
-      <button type="button" onclick="hideNotice()" class="text-slate-400 hover:text-white text-xs font-bold">Dismiss</button>
+      <button type="button" onclick="hideNotice()" class="text-slate-400 hover:text-white text-xs font-bold cursor-pointer">Dismiss</button>
     </div>
   </div>
 
@@ -71,10 +75,10 @@
         </div>
         <p id="resetFormError" class="hidden text-xs font-semibold text-red-600"></p>
         <div class="pt-1 flex items-center justify-between gap-2">
-          <button type="button" onclick="clearResetTokenAndReturn()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <button type="button" onclick="clearResetTokenAndReturn()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
             Back to Hub
           </button>
-          <button type="submit" id="submitResetPasswordBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+          <button type="submit" id="submitResetPasswordBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
             Update Password
           </button>
         </div>
@@ -88,25 +92,25 @@
     <!-- Hub Navigation Tabs -->
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
       <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="switchTab('home')" id="tab-home" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white">
+        <button type="button" onclick="switchTab('home')" id="tab-home" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white cursor-pointer">
           Home
         </button>
-        <button type="button" onclick="switchTab('tracker')" id="tab-tracker" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('tracker')" id="tab-tracker" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Job Tracker
         </button>
-        <button type="button" onclick="switchTab('enquiries')" id="tab-enquiries" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('enquiries')" id="tab-enquiries" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Enquiries
         </button>
-        <button type="button" onclick="switchTab('quotes')" id="tab-quotes" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('quotes')" id="tab-quotes" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Quotes
         </button>
-        <button type="button" onclick="switchTab('invoices')" id="tab-invoices" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('invoices')" id="tab-invoices" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Invoices
         </button>
-        <button type="button" onclick="switchTab('customers')" id="tab-customers" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('customers')" id="tab-customers" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Customers
         </button>
-        <button type="button" onclick="switchTab('staff')" id="tab-staff" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200">
+        <button type="button" onclick="switchTab('staff')" id="tab-staff" class="hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer">
           Staff &amp; Rota
         </button>
       </div>
@@ -186,131 +190,131 @@
 
     <!-- TAB 2: ENQUIRIES -->
     <section id="section-enquiries" class="hub-section hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-bold text-slate-900 text-base">Enquiries &amp; Email Chains</h2>
-              <p class="text-xs text-slate-500">Inspect customer notes or turn an enquiry straight into a quote.</p>
-            </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <h2 class="font-bold text-slate-900 text-lg sm:text-xl text-center">Enquiries Hub</h2>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <select id="enquiryFilterSelect" onchange="renderEnquiries()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+              <option value="ALL" selected>All</option>
+              <option value="NEW_INBOUND">New Inbound</option>
+              <option value="NEW_OUTBOUND">New Outbound</option>
+              <option value="CUSTOMER_REPLY">Customer Reply</option>
+              <option value="RESPONDED">Responded</option>
+            </select>
             <span id="enquiriesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
           </div>
-          <div id="enquiriesBoard" class="space-y-3 text-sm"></div>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 h-fit">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 class="font-bold text-slate-900 text-sm">Enquiry Chain &amp; Notes</h3>
-            <span id="selectedEnqBadge" class="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">None</span>
-          </div>
-          <div id="enquiryChainPanel" class="space-y-3 text-xs text-slate-600">
-            <p class="text-slate-500">Select an enquiry to view details and notes.</p>
-          </div>
-        </div>
+        <div id="enquiriesBoard" class="text-sm"></div>
       </div>
     </section>
 
     <!-- TAB 3: QUOTES & HUB QUOTE CREATOR -->
     <section id="section-quotes" class="hub-section hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4 h-fit">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="font-bold text-slate-900 text-base">Create / Edit Quote</h2>
-              <p class="text-xs text-slate-500">Itemize work lines, auto-calculate totals, save draft, or send.</p>
-            </div>
-            <button type="button" onclick="resetQuoteBuilder()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl">
-              New Blank Quote
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Quotes</h2>
+            <p class="text-xs text-slate-500">Click any Quote ID to open and price it in the quote creator below.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openNewBlankQuote()" class="text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl cursor-pointer">
+              + New Blank Quote
+            </button>
+            <select id="quoteFilterSelect" onchange="renderQuotes()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+              <option value="ALL" selected>All Open</option>
+              <option value="REQUESTED">Requests</option>
+              <option value="DRAFT">Drafts / Unsent</option>
+            </select>
+          </div>
+        </div>
+        <div id="quotesBoard"></div>
+      </div>
+
+      <!-- Collapsible Create / Edit Quote Builder -->
+      <div id="quoteBuilderCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Create / Edit Quote</h2>
+            <p class="text-xs text-slate-500">Itemize work lines, auto-calculate totals, save draft, or send.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetQuoteBuilder()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
+              Clear Form
+            </button>
+            <button type="button" onclick="closeQuoteBuilder()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-xl cursor-pointer">
+              Close ✕
             </button>
           </div>
-
-          <form id="hubQuoteForm" onsubmit="handleQuoteSubmit(event, false)" class="space-y-3.5 text-sm">
-            <input type="hidden" id="qSourceType" value="new" />
-            <input type="hidden" id="qSourceId" value="" />
-            <input type="hidden" id="qEnquiryId" value="" />
-            <input type="hidden" id="qQuoteId" value="" />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="qCustName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name *</label>
-                <input id="qCustName" required type="text" placeholder="Customer full name" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div>
-                <label for="qCustEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Email *</label>
-                <input id="qCustEmail" required type="email" placeholder="customer@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="qCustPhone" class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
-                <input id="qCustPhone" type="text" placeholder="07..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div>
-                <label for="qProposedDate" class="block text-xs font-bold uppercase text-slate-600 mb-1">Proposed Date / Time</label>
-                <input id="qProposedDate" type="text" placeholder="e.g. Thu, 14 May 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-            </div>
-
-            <div>
-              <label for="qCustAddress" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Address *</label>
-              <input id="qCustAddress" required type="text" placeholder="Street, town, postcode" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-            </div>
-
-            <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-slate-600">Quote Line Items</span>
-                <button type="button" onclick="addQuoteLineItem('', '')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg">
-                  + Add Line
-                </button>
-              </div>
-              <div id="quoteLineItems" class="space-y-2"></div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="qTotalPrice" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Price *</label>
-                <input id="qTotalPrice" required type="text" placeholder="e.g. £180" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900" />
-              </div>
-              <div>
-                <label for="qRefBadge" class="block text-xs font-bold uppercase text-slate-600 mb-1">Linked Reference</label>
-                <input id="qRefBadge" readonly type="text" value="New Quote" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-600" />
-              </div>
-            </div>
-
-            <div>
-              <label for="qPersonalMessage" class="block text-xs font-bold uppercase text-slate-600 mb-1">Personal Message (Optional)</label>
-              <textarea id="qPersonalMessage" rows="2" placeholder="Optional note included in the quote email..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
-            </div>
-
-            <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
-              <button type="button" id="saveQuoteDraftBtn" onclick="handleQuoteSubmit(null, true)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">
-                Save Draft
-              </button>
-              <button type="submit" id="sendQuoteBtn" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
-                Send Quote Email
-              </button>
-            </div>
-          </form>
         </div>
 
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 h-fit">
-          <div class="flex items-center justify-between gap-2">
+        <form id="hubQuoteForm" onsubmit="handleQuoteSubmit(event, false)" class="space-y-3.5 text-sm">
+          <input type="hidden" id="qSourceType" value="new" />
+          <input type="hidden" id="qSourceId" value="" />
+          <input type="hidden" id="qEnquiryId" value="" />
+          <input type="hidden" id="qQuoteId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <h2 class="font-bold text-slate-900 text-base">Open Quotes &amp; Drafts</h2>
-              <p class="text-xs text-slate-500">Requests and drafts without a Job ID.</p>
+              <label for="qCustName" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Name *</label>
+              <input id="qCustName" required type="text" placeholder="Customer full name" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
-            <div class="flex items-center gap-2">
-              <select id="quoteFilterSelect" onchange="renderQuotes()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium">
-                <option value="ALL">All Open</option>
-                <option value="REQUESTED">Requests</option>
-                <option value="DRAFT">Drafts / Unsent</option>
-              </select>
-              <span id="quotesCountBadge" class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">0</span>
+            <div>
+              <label for="qCustEmail" class="block text-xs font-bold uppercase text-slate-600 mb-1">Customer Email *</label>
+              <input id="qCustEmail" required type="email" placeholder="customer@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
           </div>
-          <div id="quotesBoard" class="space-y-2.5 text-sm"></div>
-        </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="qCustPhone" class="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+              <input id="qCustPhone" type="text" placeholder="07..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label for="qProposedDate" class="block text-xs font-bold uppercase text-slate-600 mb-1">Proposed Date / Time</label>
+              <input id="qProposedDate" type="text" placeholder="e.g. Thu, 14 May 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label for="qCustAddress" class="block text-xs font-bold uppercase text-slate-600 mb-1">Property Address *</label>
+            <input id="qCustAddress" required type="text" placeholder="Street, town, postcode" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+
+          <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-600">Quote Line Items</span>
+              <button type="button" onclick="addQuoteLineItem('', '')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg cursor-pointer">
+                + Add Line
+              </button>
+            </div>
+            <div id="quoteLineItems" class="space-y-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="qTotalPrice" class="block text-xs font-bold uppercase text-slate-600 mb-1">Total Price *</label>
+              <input id="qTotalPrice" required type="text" placeholder="e.g. £180" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900" />
+            </div>
+            <div>
+              <label for="qRefBadge" class="block text-xs font-bold uppercase text-slate-600 mb-1">Linked Reference</label>
+              <input id="qRefBadge" readonly type="text" value="New Quote" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-600" />
+            </div>
+          </div>
+
+          <div>
+            <label for="qPersonalMessage" class="block text-xs font-bold uppercase text-slate-600 mb-1">Personal Message (Optional)</label>
+            <textarea id="qPersonalMessage" rows="2" placeholder="Optional note included in the quote email..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
+            <button type="button" id="saveQuoteDraftBtn" onclick="handleQuoteSubmit(null, true)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
+              Save Draft
+            </button>
+            <button type="submit" id="sendQuoteBtn" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+              Send Quote Email
+            </button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -362,10 +366,10 @@
             </div>
 
             <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
-              <button type="button" id="markCompletePaidBtn" onclick="handleInvoiceAction(null, 'paid')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              <button type="button" id="markCompletePaidBtn" onclick="handleInvoiceAction(null, 'paid')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
                 Complete • Paid
               </button>
-              <button type="submit" id="sendInvoiceBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">
+              <button type="submit" id="sendInvoiceBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer">
                 Complete • Send Invoice
               </button>
             </div>
@@ -384,29 +388,31 @@
 
     <!-- TAB 5: CUSTOMERS -->
     <section id="section-customers" class="hub-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-bold text-slate-900 text-base">Customer Contact Directory</h2>
-            <p class="text-xs text-slate-500">Synced with your <code>customers</code> sheet.</p>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Customer Contact Directory</h2>
+              <p class="text-xs text-slate-500">Click a customer name to expand details, or click Phone / Email to contact.</p>
+            </div>
+            <button type="button" onclick="openNewCustomerModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+              + Add Customer
+            </button>
           </div>
-          <button type="button" onclick="openNewCustomerModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
-            + Add Customer
-          </button>
+          <input id="customerSearch" oninput="renderCustomers()" type="text" placeholder="Search customer name, ID, email, phone, or address..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
         </div>
-        <input id="customerSearch" oninput="renderCustomers()" type="text" placeholder="Search customer name, email, phone, or address..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-        <div id="customersBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="customersBoard" class="overflow-x-auto"></div>
       </div>
     </section>
 
     <!-- TAB 6: STAFF & ROTA -->
     <section id="section-staff" class="hub-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
-        <div>
-          <h2 class="font-bold text-slate-900 text-base">Staff &amp; Job Allocations</h2>
-          <p class="text-xs text-slate-500">Cross-referenced with assigned jobs.</p>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+          <h2 class="font-bold text-slate-900 text-base">Staff Contact Directory</h2>
+          <p class="text-xs text-slate-500">Click a staff member's name to expand Job History, or click Phone / Email to contact.</p>
         </div>
-        <div id="staffBoard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="staffBoard" class="overflow-x-auto"></div>
       </div>
     </section>
 
@@ -429,7 +435,7 @@
 
           <div class="flex items-center justify-between gap-3 pt-1">
             <span id="adminSelectedEmailHint" class="text-xs text-slate-500 truncate"></span>
-            <button type="submit" id="resetPasswordBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0">
+            <button type="submit" id="resetPasswordBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer">
               <i data-lucide="mail-key" class="w-3.5 h-3.5"></i>
               <span>Reset Password</span>
             </button>
@@ -445,7 +451,7 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
       <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base">Add Customer</h3>
-        <button type="button" onclick="closeNewCustomerModal()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeNewCustomerModal()" class="text-emerald-200 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleAddCustomer(event)" class="p-5 space-y-3 text-sm">
         <div>
@@ -465,8 +471,8 @@
           <input id="newCustAddress" required type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeNewCustomerModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-          <button type="submit" id="saveNewCustomerBtn" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Save Customer</button>
+          <button type="button" onclick="closeNewCustomerModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" id="saveNewCustomerBtn" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold cursor-pointer">Save Customer</button>
         </div>
       </form>
     </div>
@@ -476,6 +482,7 @@
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzs-ODCoHzXzwBaplkqOsbA-VZbBWTvP0-H5k4OHBubD9qCa6I-dtML5SeZKBJqYcu4/exec';
     const RESET_PAGE_BASE_URL = window.location.href.split('?')[0];
     const CHASE_THRESHOLD_DAYS = 7;
+    const AUTO_REFRESH_INTERVAL_MS = 20000;
 
     const FALLBACK_STAFF = [
       { staffId: 'GBC-Staff001', name: 'Chris Hall', phone: '07777777777', email: 'Chris@GBC.co.uk', jobsAssigned: '' },
@@ -495,12 +502,25 @@
 
     let isHomeDataReady = false;
     let refreshInFlightPromise = null;
-    let selectedEnquiryId = '';
+    let lastDataSignature = '';
+    let expandedEnquiryId = '';
+    const enquiryReplyChoiceMap = new Map();
+    const sendingEnquiryReplyIds = new Set();
+    const confirmingEnquiryQuoteIds = new Set();
+    let activeQuoteBuilderId = '';
+    let expandedCustomerKey = '';
+    let activeEmailComposerKey = '';
+    let expandedStaffKey = '';
+    const staffHistoryFilterMap = new Map();
+    const expandedStaffJobIds = new Set();
     let activeResetToken = '';
     let trackerStatusOverride = null;
     const reassigningJobIds = new Set();
     const chasingJobIds = new Set();
+    const sendingCustomerEmailKeys = new Set();
     const localChaserState = new Map();
+
+    /* ==================== SHARED / GLOBAL HELPERS ==================== */
 
     function esc(str) {
       return String(str ?? '')
@@ -520,8 +540,123 @@
       document.getElementById('noticeBar').classList.add('hidden');
     }
 
+    function setActionButtonState(buttonId, disabled, loadingText = '') {
+      const btn = typeof buttonId === 'string' ? document.getElementById(buttonId) : buttonId;
+      if (!btn) return;
+      if (!btn.dataset.originalText) {
+        btn.dataset.originalText = btn.textContent.trim();
+      }
+      btn.disabled = Boolean(disabled);
+      if (disabled && loadingText) {
+        btn.textContent = loadingText;
+      } else if (!disabled && btn.dataset.originalText) {
+        btn.textContent = btn.dataset.originalText;
+      }
+    }
+
+    function parsePriceNumber(val) {
+      const n = parseFloat(String(val || '').replace(/[^0-9.]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function formatCurrencyGBP(num) {
+      const safeNum = isNaN(num) ? 0 : num;
+      return `£${safeNum.toFixed(2).replace(/\.00$/, '')}`;
+    }
+
+    function formatPriceDisplay(rawPrice, fallback = '') {
+      const trimmed = String(rawPrice ?? '').trim();
+      if (!trimmed) return fallback;
+      return trimmed.startsWith('£') ? trimmed : `£${trimmed}`;
+    }
+
+    function formatDateTimeDisplay(rawDateStr, missingFallback = '') {
+      const formatted = formatBubbleDateTime(rawDateStr);
+      return formatted || missingFallback;
+    }
+
+    function sanitizeTelHref(phone) {
+      const cleaned = String(phone || '').replace(/[^+\d]/g, '');
+      return cleaned ? `tel:${cleaned}` : '';
+    }
+
+    function renderPhoneLinkHtml(phone) {
+      const phoneStr = String(phone || '').trim();
+      if (!phoneStr || phoneStr.toLowerCase() === 'not provided') {
+        return `<span class="text-slate-400">—</span>`;
+      }
+      const telHref = sanitizeTelHref(phoneStr);
+      return telHref
+        ? `<a href="${esc(telHref)}" class="text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2">${esc(phoneStr)}</a>`
+        : `<span>${esc(phoneStr)}</span>`;
+    }
+
+    function renderSubSectionHeaderBar(title, count) {
+      return `
+        <div class="px-4 py-2.5 bg-[#064e3b] border-b border-emerald-950 flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-white">${esc(title)} (${Number(count) || 0})</span>
+        </div>
+      `;
+    }
+
+    function renderEmptyBoardState(message) {
+      return `<div class="p-8 text-center text-sm text-slate-500">${esc(message)}</div>`;
+    }
+
+    function renderEmptyChunkState(message) {
+      return `<div class="p-6 text-center text-xs text-slate-500">${esc(message)}</div>`;
+    }
+
+    function renderDirectoryTableHtml(headers, rowsHtml) {
+      const thHtml = headers.map((h, idx) => {
+        const isObj = typeof h === 'object' && h !== null;
+        const alignClass = isObj && h.align === 'right' ? 'text-right' : '';
+        const key = isObj ? h.label : String(h);
+        return `<th class="px-4 py-2.5 ${alignClass}" data-col="${idx}">${esc(key)}</th>`;
+      }).join('');
+
+      return `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-[#064e3b] border-b border-emerald-950 text-[11px] font-bold uppercase tracking-wide text-white">
+              ${thHtml}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* ==================== DOMAIN & STATE HELPERS ==================== */
+
+    function getEnquiryMessageText(enquiry) {
+      if (!enquiry || typeof enquiry !== 'object') return '';
+      return String(
+        enquiry.notes ??
+        enquiry.enquiry ??
+        enquiry.message ??
+        enquiry.enquiryMessage ??
+        enquiry.details ??
+        enquiry.comments ??
+        ''
+      ).trim();
+    }
+
     function isJobCompleted(job) {
       return String(job && job.jobStatus || '').trim().toLowerCase() === 'completed';
+    }
+
+    function isJobInProgress(job) {
+      const st = String(job && job.jobStatus || '').trim().toLowerCase();
+      return st === 'in progress' || st === 'in_progress' || st === 'started' || st === 'active';
+    }
+
+    function getStaffJobBucket(job) {
+      if (isJobCompleted(job)) return 'COMPLETED';
+      if (isJobInProgress(job)) return 'IN_PROGRESS';
+      return 'PENDING';
     }
 
     function isJobInvoicedAwaitingPayment(job) {
@@ -580,6 +715,11 @@
       if (st === 'accepted' || st === 'rejected') return false;
       if (getLinkedJobIdForQuote(quote, jobIdMap)) return false;
       return true;
+    }
+
+    function isQuoteDraft(quote) {
+      const st = String(quote && quote.status || '').trim().toLowerCase();
+      return Boolean(quote && quote.isDraft) || st === 'draft' || st === 'drafted' || st === 'unsent';
     }
 
     function parseSheetDate(rawVal) {
@@ -658,7 +798,7 @@
     }
 
     function switchTab(tabName, options = {}) {
-      const { skipRefresh = false } = options;
+      const { skipRefresh = false, keepQuoteBuilderOpen = false } = options;
 
       if (tabName === 'tracker') {
         const targetStatus = trackerStatusOverride || 'ALL';
@@ -668,21 +808,34 @@
         trackerStatusOverride = null;
       }
 
+      if (tabName === 'quotes' && !keepQuoteBuilderOpen) {
+        closeQuoteBuilder();
+      }
+
+      if (tabName !== 'customers') {
+        expandedCustomerKey = '';
+        activeEmailComposerKey = '';
+      }
+
+      if (tabName !== 'staff') {
+        expandedStaffKey = '';
+      }
+
       document.querySelectorAll('.hub-section').forEach(el => el.classList.add('hidden'));
       const sec = document.getElementById(`section-${tabName}`);
       if (sec) sec.classList.remove('hidden');
 
       document.querySelectorAll('.hub-tab').forEach(btn => {
-        btn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200';
+        btn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 cursor-pointer';
       });
       const activeTabBtn = document.getElementById(`tab-${tabName}`);
       if (activeTabBtn) {
-        activeTabBtn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white';
+        activeTabBtn.className = 'hub-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white cursor-pointer';
       }
       renderAll();
 
       if (!skipRefresh) {
-        refreshFromBackend(false);
+        refreshFromBackend({ notify: false, silent: false });
       }
     }
 
@@ -705,12 +858,54 @@
       if (btn) btn.disabled = active;
     }
 
-    function refreshFromBackend(notify = false) {
+    function isUserActivelyInteracting() {
+      const customerModal = document.getElementById('customerModal');
+      if (customerModal && !customerModal.classList.contains('hidden')) {
+        return true;
+      }
+      if (
+        expandedEnquiryId ||
+        sendingEnquiryReplyIds.size > 0 ||
+        confirmingEnquiryQuoteIds.size > 0 ||
+        activeEmailComposerKey ||
+        expandedStaffKey ||
+        activeQuoteBuilderId ||
+        reassigningJobIds.size > 0
+      ) {
+        return true;
+      }
+      const active = document.activeElement;
+      if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {
+        return true;
+      }
+      return false;
+    }
+
+    function computeStateSignature() {
+      return JSON.stringify({
+        staff: state.staff,
+        customers: state.customers,
+        enquiries: state.enquiries,
+        quotes: state.quotes,
+        jobs: state.jobs
+      });
+    }
+
+    function refreshFromBackend(options = {}) {
+      const notify = typeof options === 'boolean' ? options : Boolean(options.notify);
+      const silent = typeof options === 'boolean' ? false : Boolean(options.silent);
+
+      if (silent && (document.hidden || isUserActivelyInteracting())) {
+        return Promise.resolve();
+      }
+
       if (refreshInFlightPromise) {
         return refreshInFlightPromise;
       }
 
-      setRefreshingIndicator(true);
+      if (!silent) {
+        setRefreshingIndicator(true);
+      }
 
       refreshInFlightPromise = (async () => {
         try {
@@ -722,7 +917,10 @@
               state.staff = data.staff;
             }
             state.customers = Array.isArray(data.customers) ? data.customers : [];
-            state.enquiries = Array.isArray(data.enquiries) ? data.enquiries : [];
+            state.enquiries = (Array.isArray(data.enquiries) ? data.enquiries : []).map(item => ({
+              ...item,
+              notes: getEnquiryMessageText(item)
+            }));
             state.quotes = Array.isArray(data.quotes) ? data.quotes : [];
             state.jobs = (Array.isArray(data.jobs) ? data.jobs : []).map(j => {
               const jobId = j.jobId || '';
@@ -755,14 +953,27 @@
                 lastChasedDays: (typeof j.lastChasedDays === 'number' && !isNaN(j.lastChasedDays))
                   ? j.lastChasedDays
                   : undefined,
-                chaserCount: Number(j.chaserCount || (localFallback ? localFallback.chaserCount : 0)) || 0
+                chaserCount: Number(j.chaserCount || (localFallback ? localFallback.chaserCount : 0)) || 0,
+                startedAt: j.startedAt || '',
+                completedAt: j.completedAt || '',
+                threadId: j.threadId || ''
               };
             });
 
+            const nextSignature = computeStateSignature();
+            const hasChanged = nextSignature !== lastDataSignature;
+            lastDataSignature = nextSignature;
+
             isHomeDataReady = true;
-            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             document.getElementById('lastSyncedLabel').textContent = `Synced at ${nowStr}`;
-            renderAll();
+
+            if (hasChanged || !silent) {
+              renderAll();
+            } else {
+              syncHomeLoadingView();
+            }
+
             if (notify) showNotice('Refreshed data from Google Sheets.');
           } else {
             isHomeDataReady = true;
@@ -773,10 +984,14 @@
           console.error(err);
           isHomeDataReady = true;
           syncHomeLoadingView();
-          document.getElementById('lastSyncedLabel').textContent = 'Offline / check connection';
+          if (!silent) {
+            document.getElementById('lastSyncedLabel').textContent = 'Offline / check connection';
+          }
           if (notify) showNotice('Could not refresh from Google Sheets.');
         } finally {
-          setRefreshingIndicator(false);
+          if (!silent) {
+            setRefreshingIndicator(false);
+          }
           refreshInFlightPromise = null;
         }
       })();
@@ -824,7 +1039,7 @@
         return;
       }
 
-      btn.disabled = true;
+      setActionButtonState(btn, true);
       showNotice(`Sending password reset email to ${selected.email}...`);
 
       try {
@@ -840,7 +1055,7 @@
 
         if (result && result.result === 'success') {
           showNotice(`Password reset link sent to ${selected.email}.`);
-          refreshFromBackend(false);
+          refreshFromBackend({ notify: false, silent: false });
         } else {
           showNotice(`Could not send reset email: ${(result && (result.message || result.error)) || 'Unknown error'}`);
         }
@@ -848,7 +1063,7 @@
         console.error(err);
         showNotice('Network error requesting password reset.');
       } finally {
-        btn.disabled = false;
+        setActionButtonState(btn, false);
       }
     }
 
@@ -872,7 +1087,7 @@
       document.getElementById('resetFormError').classList.add('hidden');
       document.getElementById('newPasswordInput').value = '';
       document.getElementById('confirmPasswordInput').value = '';
-      refreshFromBackend(false);
+      refreshFromBackend({ notify: false, silent: false });
     }
 
     async function handleCompletePasswordReset(e) {
@@ -897,7 +1112,7 @@
         return;
       }
 
-      btn.disabled = true;
+      setActionButtonState(btn, true);
       try {
         const payload = new URLSearchParams();
         payload.append('action', 'completePasswordReset');
@@ -919,18 +1134,8 @@
         errEl.textContent = 'Network error updating password.';
         errEl.classList.remove('hidden');
       } finally {
-        btn.disabled = false;
+        setActionButtonState(btn, false);
       }
-    }
-
-    function parsePriceNumber(val) {
-      const n = parseFloat(String(val || '').replace(/[^0-9.]/g, ''));
-      return isNaN(n) ? 0 : n;
-    }
-
-    function formatCurrencyGBP(num) {
-      const safeNum = isNaN(num) ? 0 : num;
-      return `£${safeNum.toFixed(2).replace(/\.00$/, '')}`;
     }
 
     function rerenderUnpaidSummary() {
@@ -999,7 +1204,7 @@
 
           renderAll();
           showNotice(`Payment chaser sent to ${job.email} for ${job.jobId}.`);
-          await refreshFromBackend(false);
+          await refreshFromBackend({ notify: false, silent: false });
         } else {
           Object.assign(job, prevState);
           rerenderUnpaidSummary();
@@ -1026,8 +1231,7 @@
       }
 
       const rowsHtml = unpaidJobs.map(j => {
-        const numPrice = parsePriceNumber(j.jobPrice);
-        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : formatCurrencyGBP(numPrice);
+        const priceDisplay = formatPriceDisplay(j.jobPrice, formatCurrencyGBP(parsePriceNumber(j.jobPrice)));
         const rawPayment = String(j.jobPaymentStatus || 'Invoice Sent').trim();
         const paymentLower = rawPayment.toLowerCase();
 
@@ -1062,7 +1266,7 @@
 
         const actionCellHtml = isOverdueSevenDays
           ? `
-            <button type="button" ${isChasing ? 'disabled' : ''} onclick="triggerInvoiceChase('${esc(j.jobId)}')" class="text-xs font-bold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg">
+            <button type="button" ${isChasing ? 'disabled' : ''} onclick="triggerInvoiceChase('${esc(j.jobId)}')" class="text-xs font-bold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg cursor-pointer">
               ${buttonLabel}
             </button>
           `
@@ -1185,7 +1389,7 @@
 
         if (result && result.result === 'success') {
           showNotice(`Saved: ${staffName || 'Unassigned'} assigned to ${job.jobId}.`);
-          await refreshFromBackend(false);
+          await refreshFromBackend({ notify: false, silent: false });
         } else {
           job.jobStaff = previousStaff;
           renderAll();
@@ -1215,23 +1419,23 @@
       ).join('');
 
       const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
-      const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : '';
+      const priceDisplay = formatPriceDisplay(j.jobPrice);
       const hasQuoteId = Boolean(String(j.quoteId || '').trim());
 
       let actionButtonsHtml = '';
       if (!completed && alreadyAllocated) {
         if (isReassigning) {
           actionButtonsHtml = `
-            <button type="button" onclick="confirmReassignJob('${esc(j.jobId)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl">
+            <button type="button" onclick="confirmReassignJob('${esc(j.jobId)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl cursor-pointer">
               Confirm
             </button>
-            <button type="button" onclick="cancelReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-2 rounded-xl">
+            <button type="button" onclick="cancelReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-2 rounded-xl cursor-pointer">
               Cancel
             </button>
           `;
         } else {
           actionButtonsHtml = `
-            <button type="button" onclick="beginReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-3 py-2 rounded-xl">
+            <button type="button" onclick="beginReassignJob('${esc(j.jobId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-3 py-2 rounded-xl cursor-pointer">
               Reassign
             </button>
           `;
@@ -1267,17 +1471,14 @@
       `;
     }
 
-    function renderJobChunkHtml(title, badgeText, badgeClass, jobsList, emptyMessage) {
+    function renderJobChunkHtml(title, jobsList, emptyMessage) {
       const rowsHtml = jobsList.length > 0
         ? `<div class="divide-y divide-slate-100">${jobsList.map(renderJobRowHtml).join('')}</div>`
-        : `<div class="p-6 text-center text-xs text-slate-500">${esc(emptyMessage)}</div>`;
+        : renderEmptyChunkState(emptyMessage);
 
       return `
         <div>
-          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wide text-slate-700">${esc(title)}</span>
-            <span class="text-xs font-bold ${badgeClass} px-2.5 py-0.5 rounded-full">${esc(badgeText)}</span>
-          </div>
+          ${renderSubSectionHeaderBar(title, jobsList.length)}
           ${rowsHtml}
         </div>
       `;
@@ -1301,25 +1502,13 @@
         const closedJobs = staffFiltered.filter(j => isJobCompleted(j));
 
         if (openJobs.length === 0 && closedJobs.length === 0) {
-          board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs match the active filter.</div>`;
+          board.innerHTML = renderEmptyBoardState('No jobs match the active filter.');
           return;
         }
 
         board.innerHTML =
-          renderJobChunkHtml(
-            'Open Jobs',
-            `${openJobs.length} ${openJobs.length === 1 ? 'job' : 'jobs'}`,
-            'bg-emerald-100 text-emerald-800',
-            openJobs,
-            'No open jobs for this filter.'
-          ) +
-          renderJobChunkHtml(
-            'Closed / Completed Jobs',
-            `${closedJobs.length} ${closedJobs.length === 1 ? 'job' : 'jobs'}`,
-            'bg-slate-200 text-slate-800',
-            closedJobs,
-            'No closed jobs for this filter.'
-          );
+          renderJobChunkHtml('Open Jobs', openJobs, 'No open jobs for this filter.') +
+          renderJobChunkHtml('Closed / Completed Jobs', closedJobs, 'No closed jobs for this filter.');
         return;
       }
 
@@ -1331,111 +1520,524 @@
       });
 
       if (filtered.length === 0) {
-        board.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No jobs match the active filter.</div>`;
+        board.innerHTML = renderEmptyBoardState('No jobs match the active filter.');
         return;
       }
 
       board.innerHTML = `<div class="divide-y divide-slate-100">${filtered.map(renderJobRowHtml).join('')}</div>`;
     }
 
-    function inspectEnquiryChain(enqId) {
-      selectedEnquiryId = enqId;
+    function getEnquiryBucket(enquiry) {
+      const st = String(enquiry && enquiry.status || '').trim().toLowerCase();
+      if (st.includes('customer repli') || st === 'customer reply') {
+        return 'CUSTOMER_REPLY';
+      }
+      if (st.includes('outbound') || st.includes('outreach')) {
+        return 'NEW_OUTBOUND';
+      }
+      if (st === 'responded' || st === 'replied' || st.includes('responded') || st.includes('replied')) {
+        return 'RESPONDED';
+      }
+      return 'NEW_INBOUND';
+    }
+
+    function toggleEnquiryThread(enqId) {
+      const cleanId = String(enqId || '').trim();
+      if (!cleanId) return;
+      expandedEnquiryId = expandedEnquiryId === cleanId ? '' : cleanId;
       renderEnquiries();
     }
 
-    function renderEnquiriesChainPanel() {
-      const badge = document.getElementById('selectedEnqBadge');
-      const panel = document.getElementById('enquiryChainPanel');
-      const enq = state.enquiries.find(item => (item.enquiryId || item.id) === selectedEnquiryId) || state.enquiries[0];
+    function handleCustomerReplyActionChange(enqId, chosenValue) {
+      const cleanId = String(enqId || '').trim();
+      if (!cleanId) return;
+      if (chosenValue) {
+        enquiryReplyChoiceMap.set(cleanId, chosenValue);
+      } else {
+        enquiryReplyChoiceMap.delete(cleanId);
+      }
+      renderEnquiries();
+      if (chosenValue === 'REPLY') {
+        const ta = document.getElementById(`enq-reply-text-${cleanId}`);
+        if (ta) ta.focus();
+      }
+    }
 
-      if (!enq) {
-        badge.textContent = 'None';
-        panel.innerHTML = `<p class="text-slate-500">No enquiries available.</p>`;
+    function formatBubbleDateTime(rawDateStr) {
+      const str = String(rawDateStr || '').trim()
+        .replace(/^[\(\[\s]+|[\)\]\s]+$/g, '')
+        .trim();
+      if (!str || /^\.+$/.test(str)) return '';
+
+      const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (isoMatch) {
+        const dd = String(isoMatch[3]).padStart(2, '0');
+        const mm = String(isoMatch[2]).padStart(2, '0');
+        const yyyy = isoMatch[1];
+        const hh = isoMatch[4] ? String(isoMatch[4]).padStart(2, '0') : '00';
+        const min = isoMatch[5] ? String(isoMatch[5]).padStart(2, '0') : '00';
+        return `${dd}-${mm}-${yyyy} (${hh}:${min})`;
+      }
+
+      const ukMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (ukMatch) {
+        const dd = String(ukMatch[1]).padStart(2, '0');
+        const mm = String(ukMatch[2]).padStart(2, '0');
+        const yyyy = ukMatch[3];
+        const hh = ukMatch[4] ? String(ukMatch[4]).padStart(2, '0') : '00';
+        const min = ukMatch[5] ? String(ukMatch[5]).padStart(2, '0') : '00';
+        return `${dd}-${mm}-${yyyy} (${hh}:${min})`;
+      }
+
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        const yyyy = parsed.getFullYear();
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const min = String(parsed.getMinutes()).padStart(2, '0');
+        return `${dd}-${mm}-${yyyy} (${hh}:${min})`;
+      }
+
+      return str;
+    }
+
+    function cleanMessageBodyText(rawBody) {
+      return String(rawBody || '')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => !/^[_\-–—─=]{4,}$/.test(line))
+        .join('\n')
+        .trim();
+    }
+
+    function parseMessageHeaderInfo(rawHeaderStr, fallbackDirection = 'inbound') {
+      const cleanedHeader = String(rawHeaderStr || '')
+        .replace(/^[➤◀▸►◂◄•\-\[\s]+|[\]\:\s]+$/g, '')
+        .trim();
+
+      const isOutbound = /\boutbound\b/i.test(cleanedHeader)
+        ? true
+        : /\binbound\b/i.test(cleanedHeader)
+          ? false
+          : fallbackDirection === 'outbound';
+
+      let subject = '';
+      let metaPart = cleanedHeader;
+
+      const subjMatch = cleanedHeader.match(/(?:—|–|-)\s*(Subject\s*:.*)$/i);
+      if (subjMatch) {
+        subject = subjMatch[1].trim();
+        metaPart = cleanedHeader.slice(0, subjMatch.index).trim();
+      } else {
+        const directSubj = cleanedHeader.match(/\b(Subject\s*:.*)$/i);
+        if (directSubj) {
+          subject = directSubj[1].trim();
+          metaPart = cleanedHeader.slice(0, directSubj.index).trim();
+        }
+      }
+
+      const rawTimestamp = metaPart
+        .replace(/^(?:OUTBOUND|INBOUND)\s*(?:email\s*(?:sent|received)|message\s*(?:sent|received)|reply\s*(?:sent|received))?\s*/i, '')
+        .trim();
+
+      return {
+        direction: isOutbound ? 'outbound' : 'inbound',
+        subject,
+        timestamp: formatDateTimeDisplay(rawTimestamp)
+      };
+    }
+
+    function parseEnquiryThreadMessages(rawNotes, fallbackSubject = '') {
+      const text = String(rawNotes || '').trim();
+      if (!text) return [];
+
+      const headerRegex = /^(?:(?:\[(?:Outbound|Inbound)[^\]]*?\]\s*:?)|(?:[➤◀▸►◂◄]\s*(?:OUTBOUND|INBOUND)\b[^\n]*))\s*$/gim;
+      const matches = [];
+      let match;
+
+      while ((match = headerRegex.exec(text)) !== null) {
+        matches.push({
+          index: match.index,
+          fullMatch: match[0]
+        });
+      }
+
+      if (matches.length === 0) {
+        return [{
+          direction: 'inbound',
+          subject: fallbackSubject ? `Subject: ${fallbackSubject}` : '',
+          timestamp: 'Date/time not recorded',
+          body: cleanMessageBodyText(text)
+        }];
+      }
+
+      const messages = [];
+
+      if (matches[0].index > 0) {
+        const leadingBody = cleanMessageBodyText(text.slice(0, matches[0].index));
+        if (leadingBody) {
+          messages.push({
+            direction: 'inbound',
+            subject: fallbackSubject ? `Subject: ${fallbackSubject}` : '',
+            timestamp: 'Date/time not recorded',
+            body: leadingBody
+          });
+        }
+      }
+
+      for (let i = 0; i < matches.length; i++) {
+        const current = matches[i];
+        const nextIndex = i + 1 < matches.length ? matches[i + 1].index : text.length;
+        const body = cleanMessageBodyText(text.slice(current.index + current.fullMatch.length, nextIndex));
+        const info = parseMessageHeaderInfo(current.fullMatch, 'inbound');
+
+        messages.push({
+          direction: info.direction,
+          subject: info.subject || (fallbackSubject ? `Subject: ${fallbackSubject}` : ''),
+          timestamp: info.timestamp || (info.direction === 'inbound' ? 'Date/time not recorded' : ''),
+          body
+        });
+      }
+
+      return messages;
+    }
+
+    function renderMessageThreadBubblesHtml(rawNotes, fallbackSubject = '') {
+      const messages = parseEnquiryThreadMessages(rawNotes, fallbackSubject);
+
+      if (messages.length === 0) {
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">
+            No enquiry messages or notes recorded.
+          </div>
+        `;
+      }
+
+      const bubblesHtml = messages.map(msg => {
+        const isOutbound = msg.direction === 'outbound';
+        const alignClass = isOutbound ? 'items-end' : 'items-start';
+        const bubbleStyle = isOutbound
+          ? 'bg-emerald-700 text-white rounded-2xl rounded-br-sm shadow-xs'
+          : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-sm shadow-xs';
+        const subjectClass = isOutbound
+          ? 'font-bold underline decoration-emerald-200/80 underline-offset-2 text-white'
+          : 'font-bold underline decoration-slate-400 underline-offset-2 text-slate-900';
+        const timestampAlign = isOutbound ? 'text-right pr-1' : 'text-left pl-1';
+        const isMissingDate = msg.timestamp === 'Date/time not recorded';
+
+        return `
+          <div class="flex flex-col ${alignClass}">
+            <div class="max-w-[85%] sm:max-w-[75%] px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${bubbleStyle}">
+              ${msg.subject ? `<div class="${subjectClass} mb-1">${esc(msg.subject)}</div>` : ''}
+              <div class="whitespace-pre-line break-words">${esc(msg.body)}</div>
+            </div>
+            ${msg.timestamp ? `<div class="text-[11px] ${isMissingDate ? 'italic text-slate-400/80' : 'text-slate-400'} mt-1 ${timestampAlign}">${esc(msg.timestamp)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-slate-100/75 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
+          ${bubblesHtml}
+        </div>
+      `;
+    }
+
+    function renderReplyComposerHtml(id, isSending) {
+      return `
+        <div class="space-y-2.5">
+          <textarea
+            id="enq-reply-text-${esc(id)}"
+            rows="3"
+            ${isSending ? 'disabled' : ''}
+            placeholder="Type your reply to the customer..."
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          ></textarea>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              ${isSending ? 'disabled' : ''}
+              onclick="submitEnquiryReply('${esc(id)}')"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+            >
+              ${isSending ? 'Sending...' : 'Send Reply'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitEnquiryReply(enqId) {
+      if (sendingEnquiryReplyIds.has(enqId)) return;
+      const enq = state.enquiries.find(item => (item.enquiryId || item.id) === enqId);
+      if (!enq) return;
+
+      const ta = document.getElementById(`enq-reply-text-${enqId}`);
+      const messageBody = ta ? ta.value.trim() : '';
+
+      if (!messageBody) {
+        showNotice('Please type a reply before clicking Send Reply.');
+        return;
+      }
+      if (!enq.email || String(enq.email).trim().toLowerCase() === 'not provided') {
+        showNotice(`Cannot send reply for ${enqId}—no customer email address on file.`);
         return;
       }
 
-      const id = enq.enquiryId || enq.id;
-      badge.textContent = id;
+      sendingEnquiryReplyIds.add(enqId);
+      renderEnquiries();
+      showNotice(`Sending reply for ${enqId} to ${enq.email}...`);
 
-      const mailtoLink = enq.email
-        ? `mailto:${encodeURIComponent(enq.email)}?subject=${encodeURIComponent('Re: Garden Enquiry (' + id + ') — Gardens by Chris')}`
-        : '';
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'sendCustomerEmail');
+        payload.append('mode', 'reply');
+        payload.append('enquiryId', enqId);
+        payload.append('customerId', enq.customerId || '');
+        payload.append('name', enq.name || '');
+        payload.append('email', enq.email || '');
+        payload.append('phone', enq.phone || '');
+        payload.append('address', enq.address || '');
+        payload.append('messageBody', messageBody);
 
-      panel.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-          <div class="font-bold text-slate-900 text-sm">${esc(enq.name || 'Customer')}</div>
-          <div><strong>Email:</strong> ${esc(enq.email || 'Not provided')}</div>
-          <div><strong>Phone:</strong> ${esc(enq.phone || 'Not provided')}</div>
-          <div><strong>Address:</strong> ${esc(enq.address || 'Not provided')}</div>
-          <div><strong>Status:</strong> ${esc(enq.status || 'New')}</div>
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          enquiryReplyChoiceMap.delete(enqId);
+          await refreshFromBackend({ notify: false, silent: false });
+          showNotice(`Reply sent to ${enq.email} for ${enqId}.`);
+        } else {
+          showNotice(`Could not send reply: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice(`Network error sending reply for ${enqId}.`);
+      } finally {
+        sendingEnquiryReplyIds.delete(enqId);
+        renderEnquiries();
+      }
+    }
+
+    async function confirmEnquiryToQuote(enqId) {
+      if (confirmingEnquiryQuoteIds.has(enqId)) return;
+      const enq = state.enquiries.find(item => (item.enquiryId || item.id) === enqId);
+      if (!enq) return;
+
+      confirmingEnquiryQuoteIds.add(enqId);
+      renderEnquiries();
+      showNotice(`Converting ${enqId} to Quote...`);
+
+      try {
+        const msgText = getEnquiryMessageText(enq);
+        const payload = new URLSearchParams();
+        payload.append('action', 'enquiryToQuote');
+        payload.append('enquiryId', enqId);
+        payload.append('customerId', enq.customerId || '');
+        payload.append('name', enq.name || '');
+        payload.append('email', enq.email || '');
+        payload.append('phone', enq.phone || '');
+        payload.append('address', enq.address || '');
+        payload.append('notes', msgText);
+        payload.append('jobDetails', enq.jobDetails || msgText);
+        payload.append('jobPrice', enq.jobPrice || '');
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          enquiryReplyChoiceMap.delete(enqId);
+          expandedEnquiryId = '';
+          await refreshFromBackend({ notify: false, silent: false });
+
+          const createdQuoteId = result.quoteId || '';
+          const existsInState = createdQuoteId && state.quotes.some(q => (q.quoteId || q.id) === createdQuoteId);
+          if (existsInState) {
+            loadQuoteIntoBuilder(createdQuoteId);
+          } else {
+            actionEnquiryToQuote(enqId, createdQuoteId);
+          }
+          showNotice(`Enquiry ${enqId} moved to Quote${createdQuoteId ? ' (' + createdQuoteId + ')' : ''} with customer details loaded.`);
+        } else {
+          actionEnquiryToQuote(enqId);
+          showNotice(`Loaded ${enqId} customer details into Quotes.`);
+        }
+      } catch (err) {
+        console.error(err);
+        actionEnquiryToQuote(enqId);
+        showNotice(`Loaded ${enqId} customer details into Quotes.`);
+      } finally {
+        confirmingEnquiryQuoteIds.delete(enqId);
+        renderEnquiries();
+      }
+    }
+
+    function renderExpandedEnquiryHtml(e, bucket) {
+      const id = e.enquiryId || e.id;
+      const isSending = sendingEnquiryReplyIds.has(id);
+      const isConfirmingQuote = confirmingEnquiryQuoteIds.has(id);
+      const chosenAction = enquiryReplyChoiceMap.get(id) || '';
+      const defaultSubject = id && e.name ? `New Website Enquiry (${id}) from ${e.name}` : '';
+      const threadText = getEnquiryMessageText(e);
+
+      let actionSectionHtml = '';
+      if (bucket === 'CUSTOMER_REPLY') {
+        const subControlsHtml = chosenAction === 'REPLY'
+          ? `<div class="pt-1">${renderReplyComposerHtml(id, isSending)}</div>`
+          : chosenAction === 'CREATE_QUOTE'
+            ? `
+              <div class="pt-1 flex items-center justify-end">
+                <button
+                  type="button"
+                  ${isConfirmingQuote ? 'disabled' : ''}
+                  onclick="confirmEnquiryToQuote('${esc(id)}')"
+                  class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                >
+                  ${isConfirmingQuote ? 'Creating Quote...' : 'Confirm'}
+                </button>
+              </div>
+            `
+            : '';
+
+        actionSectionHtml = `
+          <div class="space-y-2 pt-2 border-t border-slate-200/80">
+            <select
+              id="enq-action-select-${esc(id)}"
+              ${(isSending || isConfirmingQuote) ? 'disabled' : ''}
+              onchange="handleCustomerReplyActionChange('${esc(id)}', this.value)"
+              class="w-full sm:w-64 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800"
+            >
+              <option value="" ${chosenAction === '' ? 'selected' : ''}></option>
+              <option value="REPLY" ${chosenAction === 'REPLY' ? 'selected' : ''}>Reply</option>
+              <option value="CREATE_QUOTE" ${chosenAction === 'CREATE_QUOTE' ? 'selected' : ''}>Create Quote</option>
+            </select>
+            ${subControlsHtml}
+          </div>
+        `;
+      } else {
+        actionSectionHtml = `
+          <div class="pt-2 border-t border-slate-200/80">
+            ${renderReplyComposerHtml(id, isSending)}
+          </div>
+        `;
+      }
+
+      const contactDetailsHtml = `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+          <div><span class="font-bold text-slate-800">Email:</span> ${esc(e.email || 'Not provided')}</div>
+          <div><span class="font-bold text-slate-800">Address:</span> ${esc(e.address || 'Not provided')}</div>
+          <div><span class="font-bold text-slate-800">Phone:</span> ${esc(e.phone || 'Not provided')}</div>
         </div>
+      `;
 
-        <div class="space-y-2">
-          <div class="font-bold uppercase text-[11px] text-slate-500">Logged Enquiry &amp; Thread Notes</div>
-          <div class="bg-white border border-slate-200 rounded-xl p-3 text-slate-700 leading-relaxed whitespace-pre-line">${esc(enq.notes || 'No enquiry notes recorded.')}</div>
+      return `
+        <div class="bg-slate-50/90 px-4 py-3.5 border-t border-slate-200 space-y-3">
+          ${contactDetailsHtml}
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Message Thread</div>
+            ${renderMessageThreadBubblesHtml(threadText, defaultSubject)}
+          </div>
+          ${actionSectionHtml}
         </div>
+      `;
+    }
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          ${mailtoLink ? `
-            <a href="${mailtoLink}" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold inline-flex items-center gap-1.5">
-              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-              <span>Reply via Email</span>
-            </a>
-          ` : ''}
-          <button type="button" onclick="actionEnquiryToQuote('${esc(id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
-            Action to Quote
-          </button>
+    function renderEnquiryRowHtml(e, bucket) {
+      const id = e.enquiryId || e.id;
+      const isExpanded = expandedEnquiryId === id;
+
+      return `
+        <div class="${isExpanded ? 'bg-emerald-50/25' : 'hover:bg-slate-50/70'} transition">
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="toggleEnquiryThread('${esc(id)}')"
+                title="Click to expand contact details and message thread for ${esc(id)}"
+                class="font-bold text-sm text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 cursor-pointer"
+              >
+                ${esc(id)}
+              </button>
+              <span class="font-semibold text-slate-800 text-sm">${esc(e.name || 'Customer')}</span>
+            </div>
+          </div>
+          ${isExpanded ? renderExpandedEnquiryHtml(e, bucket) : ''}
+        </div>
+      `;
+    }
+
+    function renderEnquiryChunkHtml(title, count, items, emptyMessage, bucket) {
+      const rowsHtml = items.length > 0
+        ? `<div class="divide-y divide-slate-100">${items.map(item => renderEnquiryRowHtml(item, bucket)).join('')}</div>`
+        : renderEmptyChunkState(emptyMessage);
+
+      return `
+        <div>
+          ${renderSubSectionHeaderBar(title, count)}
+          ${rowsHtml}
         </div>
       `;
     }
 
     function renderEnquiries() {
-      document.getElementById('enquiriesCountBadge').textContent = state.enquiries.length;
+      const filterVal = (document.getElementById('enquiryFilterSelect')?.value || 'ALL').toUpperCase();
+      const badgeEl = document.getElementById('enquiriesCountBadge');
       const enqBoard = document.getElementById('enquiriesBoard');
 
-      if (state.enquiries.length === 0) {
-        enqBoard.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No enquiries found.</p>`;
-        renderEnquiriesChainPanel();
+      const newInbound = state.enquiries.filter(e => getEnquiryBucket(e) === 'NEW_INBOUND');
+      const newOutbound = state.enquiries.filter(e => getEnquiryBucket(e) === 'NEW_OUTBOUND');
+      const customerReply = state.enquiries.filter(e => getEnquiryBucket(e) === 'CUSTOMER_REPLY');
+      const responded = state.enquiries.filter(e => getEnquiryBucket(e) === 'RESPONDED');
+
+      const sections = [
+        {
+          key: 'NEW_INBOUND',
+          title: 'New Inbound',
+          items: newInbound,
+          emptyMessage: 'No new inbound enquiries.'
+        },
+        {
+          key: 'NEW_OUTBOUND',
+          title: 'New Outbound',
+          items: newOutbound,
+          emptyMessage: 'No new outbound enquiries.'
+        },
+        {
+          key: 'CUSTOMER_REPLY',
+          title: 'Customer Reply',
+          items: customerReply,
+          emptyMessage: 'No customer replies awaiting action.'
+        },
+        {
+          key: 'RESPONDED',
+          title: 'Responded',
+          items: responded,
+          emptyMessage: 'No responded enquiries.'
+        }
+      ];
+
+      if (filterVal === 'ALL') {
+        if (badgeEl) badgeEl.textContent = state.enquiries.length;
+        if (state.enquiries.length === 0) {
+          enqBoard.innerHTML = renderEmptyBoardState('No enquiries found.');
+          return;
+        }
+        enqBoard.innerHTML = sections.map(sec =>
+          renderEnquiryChunkHtml(sec.title, sec.items.length, sec.items, sec.emptyMessage, sec.key)
+        ).join('');
         return;
       }
 
-      const activeId = selectedEnquiryId || (state.enquiries[0].enquiryId || state.enquiries[0].id);
-
-      enqBoard.innerHTML = state.enquiries.map(e => {
-        const id = e.enquiryId || e.id;
-        const isSelected = id === activeId;
-        const mailtoLink = e.email
-          ? `mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent('Re: Garden Enquiry (' + id + ') — Gardens by Chris')}`
-          : '';
-
-        return `
-          <div class="border ${isSelected ? 'border-emerald-500 bg-emerald-50/20' : 'border-slate-200'} rounded-xl p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-900">${esc(id)} • ${esc(e.name || 'Customer')}</span>
-                <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">${esc(e.status || 'New')}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="inspectEnquiryChain('${esc(id)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-1.5 rounded-lg">
-                  Chain / Notes
-                </button>
-                ${mailtoLink ? `
-                  <a href="${mailtoLink}" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-1.5 rounded-lg">
-                    Email
-                  </a>
-                ` : ''}
-                <button type="button" onclick="actionEnquiryToQuote('${esc(id)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg">
-                  Create Quote →
-                </button>
-              </div>
-            </div>
-            <p class="text-xs text-slate-500">${esc([e.address, e.phone, e.email].filter(Boolean).join(' • ') || 'No contact details')}</p>
-            ${e.notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg">${esc(e.notes)}</p>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      renderEnquiriesChainPanel();
+      const activeSec = sections.find(s => s.key === filterVal) || sections[0];
+      if (badgeEl) badgeEl.textContent = activeSec.items.length;
+      enqBoard.innerHTML = renderEnquiryChunkHtml(
+        activeSec.title,
+        activeSec.items.length,
+        activeSec.items,
+        activeSec.emptyMessage,
+        activeSec.key
+      );
     }
 
     function addQuoteLineItem(description = '', price = '') {
@@ -1449,7 +2051,7 @@
         <input type="text" placeholder="£60" value="${esc(price)}"
           oninput="recalculateQuoteTotalFromLines()"
           class="q-item-price sm:col-span-3 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
-        <button type="button" onclick="removeQuoteLineRow(this)" class="sm:col-span-1 text-slate-400 hover:text-red-600 text-xs font-bold py-1">✕</button>
+        <button type="button" onclick="removeQuoteLineRow(this)" class="sm:col-span-1 text-slate-400 hover:text-red-600 text-xs font-bold py-1 cursor-pointer">✕</button>
       `;
       container.appendChild(row);
     }
@@ -1475,7 +2077,7 @@
         }
       });
       if (anyPrice) {
-        document.getElementById('qTotalPrice').value = `£${sum.toFixed(2).replace(/\.00$/, '')}`;
+        document.getElementById('qTotalPrice').value = formatCurrencyGBP(sum);
       }
     }
 
@@ -1504,13 +2106,28 @@
         const desc = r.querySelector('.q-item-desc').value.trim();
         const price = r.querySelector('.q-item-price').value.trim();
         if (desc && price) {
-          const cleanPrice = price.startsWith('£') ? price : `£${price}`;
-          lines.push(`${desc} — ${cleanPrice}`);
+          lines.push(`${desc} — ${formatPriceDisplay(price)}`);
         } else if (desc) {
           lines.push(desc);
         }
       });
       return lines.join('\n');
+    }
+
+    function openQuoteBuilder(scrollIntoView = true) {
+      const card = document.getElementById('quoteBuilderCard');
+      if (!card) return;
+      card.classList.remove('hidden');
+      if (scrollIntoView) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeQuoteBuilder() {
+      activeQuoteBuilderId = '';
+      const card = document.getElementById('quoteBuilderCard');
+      if (card) card.classList.add('hidden');
+      renderQuotes();
     }
 
     function resetQuoteBuilder() {
@@ -1529,15 +2146,24 @@
       setQuoteLinesFromText('');
     }
 
-    function actionEnquiryToQuote(enqId) {
+    function openNewBlankQuote() {
+      activeQuoteBuilderId = '';
+      resetQuoteBuilder();
+      renderQuotes();
+      openQuoteBuilder(true);
+    }
+
+    function actionEnquiryToQuote(enqId, explicitQuoteId = '') {
       const enq = state.enquiries.find(item => (item.enquiryId || item.id) === enqId);
       if (!enq) return;
 
       const id = enq.enquiryId || enq.id;
+      const resolvedQuoteId = explicitQuoteId || enq.quoteId || '';
+      activeQuoteBuilderId = resolvedQuoteId;
       document.getElementById('qSourceType').value = 'enquiry_response';
       document.getElementById('qSourceId').value = id;
       document.getElementById('qEnquiryId').value = id;
-      document.getElementById('qQuoteId').value = enq.quoteId || '';
+      document.getElementById('qQuoteId').value = resolvedQuoteId;
       document.getElementById('qCustName').value = enq.name || '';
       document.getElementById('qCustEmail').value = enq.email || '';
       document.getElementById('qCustPhone').value = enq.phone || '';
@@ -1545,11 +2171,12 @@
       document.getElementById('qProposedDate').value = enq.jobDate || '';
       document.getElementById('qTotalPrice').value = enq.jobPrice || '';
       document.getElementById('qPersonalMessage').value = '';
-      document.getElementById('qRefBadge').value = enq.quoteId ? `${id} → ${enq.quoteId}` : `From ${id}`;
+      document.getElementById('qRefBadge').value = resolvedQuoteId ? `${id} → ${resolvedQuoteId}` : `From ${id}`;
 
-      setQuoteLinesFromText(enq.jobDetails || enq.notes || '');
-      switchTab('quotes');
-      showNotice(`Loaded enquiry ${id} into Quote Creator.`);
+      setQuoteLinesFromText(enq.jobDetails || '');
+      switchTab('quotes', { keepQuoteBuilderOpen: true });
+      openQuoteBuilder(true);
+      showNotice(`Loaded customer details from ${id} into Quote Creator.`);
     }
 
     function loadQuoteIntoBuilder(quoteId) {
@@ -1557,6 +2184,7 @@
       if (!q) return;
 
       const id = q.quoteId || q.id;
+      activeQuoteBuilderId = id;
       document.getElementById('qSourceType').value = q.enquiryId ? 'enquiry_response' : 'quote_request';
       document.getElementById('qSourceId').value = id;
       document.getElementById('qEnquiryId').value = q.enquiryId || '';
@@ -1571,7 +2199,8 @@
       document.getElementById('qRefBadge').value = q.quoteIdDisplay || id;
 
       setQuoteLinesFromText(q.jobDetails || '');
-      switchTab('quotes');
+      switchTab('quotes', { keepQuoteBuilderOpen: true });
+      openQuoteBuilder(true);
       showNotice(`Loaded quote ${id} into Quote Creator.`);
     }
 
@@ -1594,8 +2223,8 @@
 
       const sendBtn = document.getElementById('sendQuoteBtn');
       const draftBtn = document.getElementById('saveQuoteDraftBtn');
-      sendBtn.disabled = true;
-      draftBtn.disabled = true;
+      setActionButtonState(sendBtn, true);
+      setActionButtonState(draftBtn, true);
 
       showNotice(isDraft ? 'Saving quote draft...' : `Sending quote email to ${email}...`);
 
@@ -1620,9 +2249,9 @@
         const result = await res.json();
 
         if (result && result.result === 'success') {
-          document.getElementById('qQuoteId').value = result.quoteId || '';
-          document.getElementById('qRefBadge').value = result.quoteIdDisplay || result.quoteId || 'Saved';
-          await refreshFromBackend(false);
+          resetQuoteBuilder();
+          closeQuoteBuilder();
+          await refreshFromBackend({ notify: false, silent: false });
           showNotice(isDraft
             ? `Saved draft ${result.quoteIdDisplay || result.quoteId}.`
             : `Quote ${result.quoteId} saved${result.emailSent ? ' and emailed to ' + email : ''}.`
@@ -1634,90 +2263,94 @@
         console.error(err);
         showNotice('Network error saving quote.');
       } finally {
-        sendBtn.disabled = false;
-        draftBtn.disabled = false;
+        setActionButtonState(sendBtn, false);
+        setActionButtonState(draftBtn, false);
       }
     }
 
-    async function promoteQuoteToJob(quoteId) {
-      const q = state.quotes.find(item => (item.quoteId || item.id) === quoteId);
-      if (!q) return;
+    function renderQuoteRowHtml(q) {
+      const qId = q.quoteIdDisplay || q.quoteId || q.id;
+      const cleanId = q.quoteId || q.id;
+      const isActive = activeQuoteBuilderId && activeQuoteBuilderId === cleanId;
+      const draft = isQuoteDraft(q);
+      const priceDisplay = formatPriceDisplay(q.jobPrice);
+      const statusLabel = q.status || (draft ? 'Draft' : 'Requested');
+      const statusBadgeClass = draft ? 'bg-amber-50 text-amber-800' : 'bg-sky-50 text-sky-800';
+      const metaLine = [q.address, q.jobDate, q.phone].filter(Boolean).join(' • ');
 
-      showNotice(`Creating job from ${quoteId} on Google Sheets...`);
+      return `
+        <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${isActive ? 'bg-emerald-50/40' : 'hover:bg-slate-50/70'} transition">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadQuoteIntoBuilder('${esc(cleanId)}')" title="Open ${esc(qId)} in Quote Creator"
+                class="font-bold text-sm text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 cursor-pointer">
+                ${esc(qId)}
+              </button>
+              ${q.enquiryId ? `<span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">From ${esc(q.enquiryId)}</span>` : ''}
+              <span class="font-semibold text-slate-800 text-sm">${esc(q.name || 'Customer')}</span>
+              ${priceDisplay ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">${esc(priceDisplay)}</span>` : ''}
+              <span class="text-xs font-semibold ${statusBadgeClass} px-2 py-0.5 rounded-full">${esc(statusLabel)}</span>
+            </div>
+            <p class="text-xs text-slate-500">${esc(metaLine || 'No address or date logged')}</p>
+            ${q.jobDetails ? `<p class="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">${esc(q.jobDetails.replace(/\n/g, ' • '))}</p>` : ''}
+          </div>
 
-      try {
-        const payload = new URLSearchParams();
-        payload.append('action', 'createJob');
-        payload.append('quoteId', q.quoteId || q.id || '');
-        payload.append('name', q.name || '');
-        payload.append('email', q.email || '');
-        payload.append('phone', q.phone || '');
-        payload.append('address', q.address || '');
-        payload.append('jobDateTime', q.jobDate || '');
-        payload.append('jobStatus', 'Booked');
-        payload.append('jobStaff', '');
-        payload.append('jobDetails', q.jobDetails || '');
-        payload.append('jobPrice', q.jobPrice || '');
+          <div class="text-xs text-slate-400 shrink-0">
+            ${isActive ? '<span class="font-semibold text-emerald-700">Editing below ↓</span>' : ''}
+          </div>
+        </div>
+      `;
+    }
 
-        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
-        const result = await res.json();
+    function renderQuoteChunkHtml(title, quotesList, emptyMessage) {
+      const rowsHtml = quotesList.length > 0
+        ? `<div class="divide-y divide-slate-100">${quotesList.map(renderQuoteRowHtml).join('')}</div>`
+        : renderEmptyChunkState(emptyMessage);
 
-        if (result && result.result === 'success') {
-          await refreshFromBackend(false);
-          switchTab('tracker', { skipRefresh: true });
-          showNotice(`Created ${result.jobId} from ${quoteId} on Google Sheets—moved to Job Tracker.`);
-        } else {
-          showNotice(`Error creating job: ${(result && (result.message || result.error)) || 'Unknown error'}`);
-        }
-      } catch (err) {
-        console.error(err);
-        showNotice('Network error promoting quote to job.');
-      }
+      return `
+        <div>
+          ${renderSubSectionHeaderBar(title, quotesList.length)}
+          ${rowsHtml}
+        </div>
+      `;
     }
 
     function renderQuotes() {
       const filterVal = (document.getElementById('quoteFilterSelect')?.value || 'ALL').toUpperCase();
       const jobIdMap = getJobIdsByQuoteRef();
-
       const eligibleQuotes = state.quotes.filter(q => isQuoteEligibleForQuotesSection(q, jobIdMap));
-      const filtered = eligibleQuotes.filter(q => {
-        const st = String(q.status || '').trim().toLowerCase();
-        const isDraft = Boolean(q.isDraft) || st === 'draft' || st === 'drafted';
-        if (filterVal === 'DRAFT' && !isDraft) return false;
-        if (filterVal === 'REQUESTED' && isDraft) return false;
-        return true;
-      });
-
-      document.getElementById('quotesCountBadge').textContent = filtered.length;
       const qBoard = document.getElementById('quotesBoard');
 
-      if (filtered.length === 0) {
-        qBoard.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No open quote requests or drafts.</p>`;
+      const requestsList = eligibleQuotes.filter(q => !isQuoteDraft(q));
+      const draftsList = eligibleQuotes.filter(q => isQuoteDraft(q));
+
+      if (filterVal === 'ALL') {
+        if (requestsList.length === 0 && draftsList.length === 0) {
+          qBoard.innerHTML = renderEmptyBoardState('No open quote requests or drafts.');
+          return;
+        }
+
+        qBoard.innerHTML =
+          renderQuoteChunkHtml('Quote Requests', requestsList, 'No open quote requests.') +
+          renderQuoteChunkHtml('Drafts / Unsent', draftsList, 'No saved quote drafts.');
         return;
       }
 
-      qBoard.innerHTML = filtered.map(q => {
-        const qId = q.quoteIdDisplay || q.quoteId || q.id;
-        const cleanId = q.quoteId || q.id;
-        const priceDisplay = q.jobPrice ? (String(q.jobPrice).startsWith('£') ? q.jobPrice : `£${q.jobPrice}`) : '';
-        return `
-          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="font-bold text-slate-900">${esc(qId)} • ${esc(q.name)} ${priceDisplay ? '(' + esc(priceDisplay) + ')' : ''}</span>
-              <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">${esc(q.status || 'Requested')}</span>
-            </div>
-            <p class="text-xs text-slate-500">${esc(q.address || '')}</p>
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <button type="button" onclick="loadQuoteIntoBuilder('${esc(cleanId)}')" class="text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-2.5 py-1.5 rounded-lg">
-                Edit in Builder
-              </button>
-              <button type="button" onclick="promoteQuoteToJob('${esc(cleanId)}')" class="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg">
-                Make Job
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      if (filterVal === 'REQUESTED') {
+        if (requestsList.length === 0) {
+          qBoard.innerHTML = renderEmptyBoardState('No open quote requests.');
+          return;
+        }
+        qBoard.innerHTML = renderQuoteChunkHtml('Quote Requests', requestsList, 'No open quote requests.');
+        return;
+      }
+
+      if (draftsList.length === 0) {
+        qBoard.innerHTML = renderEmptyBoardState('No saved quote drafts.');
+        return;
+      }
+
+      qBoard.innerHTML = renderQuoteChunkHtml('Drafts / Unsent', draftsList, 'No saved quote drafts.');
     }
 
     function populateInvoiceJobSelector(preferredJobId = '') {
@@ -1730,7 +2363,7 @@
       }
 
       sel.innerHTML = state.jobs.map(j => {
-        const priceLabel = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : 'TBC';
+        const priceLabel = formatPriceDisplay(j.jobPrice, 'TBC');
         return `<option value="${esc(j.jobId)}">${esc(j.jobId)} — ${esc(j.name || 'Customer')} (${esc(priceLabel)} • ${esc(j.jobPaymentStatus || 'Outstanding')})</option>`;
       }).join('');
 
@@ -1775,8 +2408,8 @@
 
       const paidBtn = document.getElementById('markCompletePaidBtn');
       const invBtn = document.getElementById('sendInvoiceBtn');
-      paidBtn.disabled = true;
-      invBtn.disabled = true;
+      setActionButtonState(paidBtn, true);
+      setActionButtonState(invBtn, true);
 
       showNotice(isInvoice
         ? `Marking ${jobId} complete and sending invoice to ${customerEmail}...`
@@ -1804,7 +2437,7 @@
           if (!isInvoice) {
             localChaserState.delete(jobId);
           }
-          await refreshFromBackend(false);
+          await refreshFromBackend({ notify: false, silent: false });
           populateInvoiceJobSelector(jobId);
           if (isInvoice) {
             showNotice(result.emailSent
@@ -1821,8 +2454,8 @@
         console.error(err);
         showNotice(`Network error processing ${jobId}.`);
       } finally {
-        paidBtn.disabled = false;
-        invBtn.disabled = false;
+        setActionButtonState(paidBtn, false);
+        setActionButtonState(invBtn, false);
       }
     }
 
@@ -1836,7 +2469,7 @@
 
       board.innerHTML = state.jobs.map(j => {
         const isPaid = String(j.jobPaymentStatus || '').trim().toLowerCase() === 'paid';
-        const priceDisplay = j.jobPrice ? (String(j.jobPrice).startsWith('£') ? j.jobPrice : `£${j.jobPrice}`) : 'TBC';
+        const priceDisplay = formatPriceDisplay(j.jobPrice, 'TBC');
         const sentAtLabel = j.invoiceSentAt ? ` • Sent: ${j.invoiceSentAt}` : '';
         const chasedAtLabel = j.lastChasedAt ? ` • Chased: ${j.lastChasedAt}` : '';
         return `
@@ -1852,7 +2485,7 @@
             </div>
             <p class="text-xs text-slate-500">${esc([j.address, j.email].filter(Boolean).join(' • ') || 'No contact info')}${esc(sentAtLabel)}${esc(chasedAtLabel)}</p>
             <div class="flex justify-end">
-              <button type="button" onclick="openJobInInvoices('${esc(j.jobId)}')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg">
+              <button type="button" onclick="openJobInInvoices('${esc(j.jobId)}')" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg cursor-pointer">
                 Select in Form
               </button>
             </div>
@@ -1861,50 +2494,580 @@
       }).join('');
     }
 
+    function getCustomerRowKey(customer, index) {
+      return String(customer && (customer.customerId || customer.id) || `cust-${index}`);
+    }
+
+    function toggleCustomerExpansion(rowKey) {
+      expandedCustomerKey = expandedCustomerKey === rowKey ? '' : rowKey;
+      renderCustomers();
+    }
+
+    function toggleCustomerEmailComposer(rowKey) {
+      activeEmailComposerKey = activeEmailComposerKey === rowKey ? '' : rowKey;
+      renderCustomers();
+      if (activeEmailComposerKey === rowKey) {
+        const selectEl = document.getElementById(`email-target-${rowKey}`);
+        if (selectEl) selectEl.focus();
+      }
+    }
+
+    function closeCustomerEmailComposer() {
+      activeEmailComposerKey = '';
+      renderCustomers();
+    }
+
+    function handleEmailTargetChange(rowKey) {
+      const selectEl = document.getElementById(`email-target-${rowKey}`);
+      const subjectWrap = document.getElementById(`email-subject-wrap-${rowKey}`);
+      const subjectInput = document.getElementById(`email-subject-${rowKey}`);
+      if (!selectEl || !subjectWrap) return;
+
+      const isComposeNew = selectEl.value === '__COMPOSE_NEW__';
+      subjectWrap.classList.toggle('hidden', !isComposeNew);
+      if (isComposeNew && subjectInput) {
+        subjectInput.focus();
+      }
+    }
+
+    function recordMatchesCustomer(record, customer) {
+      const custId = String(customer && (customer.customerId || customer.id) || '').trim().toLowerCase();
+      const recCustId = String(record && record.customerId || '').trim().toLowerCase();
+
+      if (custId && recCustId) {
+        return custId === recCustId;
+      }
+
+      const custEmail = String(customer && customer.email || '').trim().toLowerCase();
+      const recEmail = String(record && record.email || '').trim().toLowerCase();
+      if (custEmail && recEmail && custEmail === recEmail) {
+        return true;
+      }
+
+      const custName = String(customer && customer.name || '').trim().toLowerCase();
+      const recName = String(record && record.name || '').trim().toLowerCase();
+      return Boolean(custName && recName && custName === recName);
+    }
+
+    function isEnquiryEligibleForReply(enquiry, jobIdMap) {
+      const st = String(enquiry && enquiry.status || '').trim().toLowerCase();
+      if (/^quoted/i.test(st)) return false;
+
+      const enqId = String(enquiry && (enquiry.enquiryId || enquiry.id) || '').trim().toLowerCase();
+      if (!enqId) return true;
+
+      const hasSentQuoteFromEnquiry = (state.quotes || []).some(q => {
+        const qEnqId = String(q && q.enquiryId || '').trim().toLowerCase();
+        if (qEnqId !== enqId) return false;
+        const qStatus = String(q && q.status || '').trim().toLowerCase();
+        return !isQuoteDraft(q) && qStatus !== 'requested' && qStatus !== '';
+      });
+
+      return !hasSentQuoteFromEnquiry;
+    }
+
+    function renderCustomerEmailComposerPanel(customer, rowKey, jobIdMap) {
+      const eligibleEnquiries = state.enquiries.filter(e =>
+        recordMatchesCustomer(e, customer) && isEnquiryEligibleForReply(e, jobIdMap)
+      );
+
+      const enquiryOptionsHtml = eligibleEnquiries.map(e => {
+        const id = e.enquiryId || e.id || 'ENQ';
+        const label = e.status ? `${id} (${e.status})` : id;
+        return `<option value="${esc(id)}">${esc(label)}</option>`;
+      }).join('');
+
+      const isSending = sendingCustomerEmailKeys.has(rowKey);
+
+      return `
+        <div class="bg-slate-50/90 px-4 py-3.5 border-t border-slate-100">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 max-w-2xl">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Email ${esc(customer.name || customer.email || 'Customer')}</span>
+              <span class="text-xs text-slate-500">${esc(customer.email || '')}</span>
+            </div>
+
+            <div>
+              <select id="email-target-${esc(rowKey)}" ${isSending ? 'disabled' : ''} onchange="handleEmailTargetChange('${esc(rowKey)}')"
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800">
+                <option value="" selected disabled>-- Select option --</option>
+                <option value="__COMPOSE_NEW__">Compose New</option>
+                ${enquiryOptionsHtml}
+              </select>
+            </div>
+
+            <div id="email-subject-wrap-${esc(rowKey)}" class="hidden">
+              <input id="email-subject-${esc(rowKey)}" type="text" ${isSending ? 'disabled' : ''}
+                placeholder="Subject"
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800" />
+            </div>
+
+            <div>
+              <textarea id="email-body-${esc(rowKey)}" rows="4" ${isSending ? 'disabled' : ''}
+                placeholder="Type your email message..."
+                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" ${isSending ? 'disabled' : ''} onclick="closeCustomerEmailComposer()"
+                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" ${isSending ? 'disabled' : ''} onclick="submitCustomerEmail('${esc(rowKey)}')"
+                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer">
+                ${isSending ? 'Sending...' : 'Send'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitCustomerEmail(rowKey) {
+      if (sendingCustomerEmailKeys.has(rowKey)) return;
+
+      const keyed = state.customers.map((c, idx) => ({
+        customer: c,
+        rowKey: getCustomerRowKey(c, idx)
+      }));
+      const found = keyed.find(item => item.rowKey === rowKey);
+      if (!found) return;
+
+      const customer = found.customer;
+      const selectEl = document.getElementById(`email-target-${rowKey}`);
+      const subjectEl = document.getElementById(`email-subject-${rowKey}`);
+      const bodyEl = document.getElementById(`email-body-${rowKey}`);
+
+      const selectedVal = selectEl ? selectEl.value : '';
+      const subjectText = subjectEl ? subjectEl.value.trim() : '';
+      const messageBody = bodyEl ? bodyEl.value.trim() : '';
+
+      if (!selectedVal) {
+        showNotice('Please select "Compose New" or an enquiry from the dropdown first.');
+        return;
+      }
+      if (!messageBody) {
+        showNotice('Please enter an email message before clicking Send.');
+        return;
+      }
+      if (!customer.email) {
+        showNotice('This customer does not have an email address on file.');
+        return;
+      }
+
+      const isComposeNew = selectedVal === '__COMPOSE_NEW__';
+      const mode = isComposeNew ? 'compose_new' : 'reply';
+      const enquiryId = isComposeNew ? '' : selectedVal;
+
+      sendingCustomerEmailKeys.add(rowKey);
+      renderCustomers();
+      showNotice(isComposeNew
+        ? `Sending new email to ${customer.email}...`
+        : `Sending reply for ${enquiryId} to ${customer.email}...`
+      );
+
+      try {
+        const payload = new URLSearchParams();
+        payload.append('action', 'sendCustomerEmail');
+        payload.append('mode', mode);
+        payload.append('enquiryId', enquiryId);
+        payload.append('customerId', customer.customerId || customer.id || '');
+        payload.append('name', customer.name || '');
+        payload.append('email', customer.email || '');
+        payload.append('phone', customer.phone || '');
+        payload.append('address', customer.address || '');
+        if (isComposeNew && subjectText) {
+          payload.append('subject', subjectText);
+        }
+        payload.append('messageBody', messageBody);
+
+        const res = await fetch(WEB_APP_URL, { method: 'POST', body: payload });
+        const result = await res.json();
+
+        if (result && result.result === 'success') {
+          activeEmailComposerKey = '';
+          await refreshFromBackend({ notify: false, silent: false });
+          const createdRef = result.enquiryId ? ` (${result.enquiryId})` : '';
+          showNotice(isComposeNew
+            ? `Email sent to ${customer.email}${createdRef}.`
+            : `Reply sent to ${customer.email} for ${enquiryId}.`
+          );
+        } else {
+          showNotice(`Could not send email: ${(result && (result.message || result.error)) || 'Unknown error'}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showNotice('Network error sending customer email.');
+      } finally {
+        sendingCustomerEmailKeys.delete(rowKey);
+        renderCustomers();
+      }
+    }
+
+    function renderExpandedCustomerPanel(customer, jobIdMap) {
+      const ongoingEnquiries = state.enquiries.filter(e =>
+        recordMatchesCustomer(e, customer) && !/^quoted/i.test(String(e.status || '').trim())
+      );
+
+      const unsentQuotes = state.quotes.filter(q =>
+        recordMatchesCustomer(q, customer) && isQuoteEligibleForQuotesSection(q, jobIdMap)
+      );
+
+      const customerJobs = state.jobs.filter(j =>
+        recordMatchesCustomer(j, customer)
+      );
+
+      const enquiriesHtml = ongoingEnquiries.length === 0
+        ? ''
+        : `<div class="space-y-2">${ongoingEnquiries.map(e => {
+            const id = e.enquiryId || e.id || 'ENQ';
+            const threadText = getEnquiryMessageText(e);
+            const firstMsg = parseEnquiryThreadMessages(threadText)[0];
+            const previewText = firstMsg ? firstMsg.body : threadText;
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-900 text-xs">${esc(id)}</span>
+                  <span class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${esc(e.status || 'New')}</span>
+                </div>
+                ${previewText ? `<p class="text-xs text-slate-600 line-clamp-2">${esc(previewText)}</p>` : ''}
+                <button type="button" onclick="actionEnquiryToQuote('${esc(id)}')" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer">
+                  Create Quote →
+                </button>
+              </div>
+            `;
+          }).join('')}</div>`;
+
+      const quotesHtml = unsentQuotes.length === 0
+        ? ''
+        : `<div class="space-y-2">${unsentQuotes.map(q => {
+            const qId = q.quoteIdDisplay || q.quoteId || q.id || 'QTE';
+            const cleanId = q.quoteId || q.id || '';
+            const priceDisplay = formatPriceDisplay(q.jobPrice);
+            const draft = isQuoteDraft(q);
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="loadQuoteIntoBuilder('${esc(cleanId)}')" class="font-bold text-xs text-emerald-800 hover:underline cursor-pointer">
+                    ${esc(qId)}
+                  </button>
+                  <span class="text-[11px] font-semibold ${draft ? 'bg-amber-50 text-amber-800' : 'bg-sky-50 text-sky-800'} px-2 py-0.5 rounded-full">${esc(q.status || (draft ? 'Draft' : 'Requested'))}</span>
+                </div>
+                <div class="text-xs text-slate-600">${priceDisplay ? `<strong class="text-slate-800">${esc(priceDisplay)}</strong> • ` : ''}${esc(q.jobDetails ? q.jobDetails.replace(/\n/g, ' • ') : (q.jobDate || 'Awaiting quote'))}</div>
+              </div>
+            `;
+          }).join('')}</div>`;
+
+      const jobsHtml = customerJobs.length === 0
+        ? ''
+        : `<div class="space-y-2">${customerJobs.map(j => {
+            const completed = isJobCompleted(j);
+            const priceDisplay = formatPriceDisplay(j.jobPrice);
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-900 text-xs">${esc(j.jobId || 'JOB')}${priceDisplay ? ' • ' + esc(priceDisplay) : ''}</span>
+                  <span class="text-[11px] font-semibold ${completed ? 'bg-slate-200 text-slate-800' : 'bg-emerald-100 text-emerald-800'} px-2 py-0.5 rounded-full">${esc(j.jobStatus || 'Booked')}</span>
+                </div>
+                <div class="text-xs text-slate-600">${esc(j.jobPaymentStatus || 'Outstanding')}${j.jobStaff ? ' • ' + esc(j.jobStaff) : ''}${j.jobDateTime ? ' • ' + esc(j.jobDateTime) : ''}</div>
+                ${j.jobDetails ? `<p class="text-[11px] text-slate-500 line-clamp-2">${esc(j.jobDetails.replace(/\n/g, ' • '))}</p>` : ''}
+              </div>
+            `;
+          }).join('')}</div>`;
+
+      const custIdDisplay = customer && (customer.customerId || customer.id) ? (customer.customerId || customer.id) : 'Not assigned';
+      const addressDisplay = customer && customer.address ? customer.address : 'No address recorded';
+
+      return `
+        <div class="bg-slate-50/80 px-4 py-3.5 border-t border-slate-100 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Customer ID</div>
+              <div class="font-mono font-bold text-slate-800 mt-0.5">${esc(custIdDisplay)}</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Address</div>
+              <div class="font-medium text-slate-700 mt-0.5">${esc(addressDisplay)}</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Ongoing Enquiries (${ongoingEnquiries.length})</div>
+                ${enquiriesHtml}
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Unsent Quotes (${unsentQuotes.length})</div>
+                ${quotesHtml}
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Jobs (${customerJobs.length})</div>
+                ${jobsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderCustomers() {
       const term = (document.getElementById('customerSearch').value || '').trim().toLowerCase();
-      const filtered = state.customers.filter(c => {
+      const board = document.getElementById('customersBoard');
+      const jobIdMap = getJobIdsByQuoteRef();
+
+      const keyedCustomers = state.customers.map((c, idx) => ({
+        customer: c,
+        rowKey: getCustomerRowKey(c, idx)
+      }));
+
+      const filtered = keyedCustomers.filter(({ customer: c }) => {
         return !term || [c.customerId, c.name, c.email, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(term));
       });
 
-      const board = document.getElementById('customersBoard');
-      board.innerHTML = filtered.length === 0
-        ? `<p class="text-xs text-slate-500 col-span-2 py-6 text-center">No customers logged yet.</p>`
-        : filtered.map(c => `
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-900 text-sm">${esc(c.name || 'Unnamed')}</span>
-              <span class="text-xs font-mono text-slate-400">${esc(c.customerId || '')}</span>
-            </div>
-            <p class="text-xs text-slate-600">${esc(c.address || 'No address')}</p>
-            <p class="text-xs text-slate-500">${esc([c.phone, c.email].filter(Boolean).join(' • ') || 'No contact info')}</p>
+      if (filtered.length === 0) {
+        board.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">No matching customers found.</p>`;
+        return;
+      }
+
+      const rowsHtml = filtered.map(({ customer: c, rowKey }) => {
+        const isExpanded = expandedCustomerKey === rowKey;
+        const isComposingEmail = activeEmailComposerKey === rowKey;
+        const emailStr = String(c.email || '').trim();
+
+        const emailCellHtml = emailStr && emailStr.toLowerCase() !== 'not provided'
+          ? `<button type="button" onclick="toggleCustomerEmailComposer('${esc(rowKey)}')" title="Compose or reply to email for ${esc(c.name || emailStr)}"
+              class="text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 text-left cursor-pointer">
+              ${esc(emailStr)}
+            </button>`
+          : `<span class="text-slate-400">—</span>`;
+
+        const mainRowHtml = `
+          <tr class="${(isExpanded || isComposingEmail) ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'} transition">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <button type="button" onclick="toggleCustomerExpansion('${esc(rowKey)}')" title="Toggle customer details, enquiries, quotes, and jobs"
+                class="font-bold text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 text-left cursor-pointer">
+                ${esc(c.name || 'Unnamed')}
+              </button>
+            </td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${renderPhoneLinkHtml(c.phone)}</td>
+            <td class="px-4 py-3 text-slate-700">${emailCellHtml}</td>
+          </tr>
+        `;
+
+        let subRowHtml = '';
+        if (isComposingEmail) {
+          subRowHtml += `<tr><td colspan="3" class="p-0">${renderCustomerEmailComposerPanel(c, rowKey, jobIdMap)}</td></tr>`;
+        }
+        if (isExpanded) {
+          subRowHtml += `<tr><td colspan="3" class="p-0">${renderExpandedCustomerPanel(c, jobIdMap)}</td></tr>`;
+        }
+
+        return mainRowHtml + subRowHtml;
+      }).join('');
+
+      board.innerHTML = renderDirectoryTableHtml(['Customer', 'Phone', 'Email'], rowsHtml);
+    }
+
+    function getStaffRowKey(staffMember, index) {
+      return String(staffMember && (staffMember.staffId || staffMember.name) || `staff-${index}`);
+    }
+
+    function toggleStaffExpansion(staffKey) {
+      expandedStaffKey = expandedStaffKey === staffKey ? '' : staffKey;
+      renderStaff();
+    }
+
+    function handleStaffHistoryFilterChange(staffKey, filterVal) {
+      staffHistoryFilterMap.set(staffKey, String(filterVal || 'ALL').toUpperCase());
+      renderStaff();
+    }
+
+    function toggleStaffJobDetail(jobExpandKey) {
+      if (!jobExpandKey) return;
+      if (expandedStaffJobIds.has(jobExpandKey)) {
+        expandedStaffJobIds.delete(jobExpandKey);
+      } else {
+        expandedStaffJobIds.add(jobExpandKey);
+      }
+      renderStaff();
+    }
+
+    function renderStaffJobHistoryRowsHtml(jobsList, staffKey, bucketKey) {
+      return jobsList.map((j, idx) => {
+        const jobId = j.jobId || `JOB-${idx + 1}`;
+        const jobExpandKey = `${staffKey}::${bucketKey}::${jobId}::${idx}`;
+        const isJobExpanded = expandedStaffJobIds.has(jobExpandKey);
+        const priceDisplay = formatPriceDisplay(j.jobPrice, 'TBC');
+        const dateOrAddr = [j.jobDateTime, j.address].filter(Boolean).join(' • ') || '—';
+
+        const mainRow = `
+          <tr class="${isJobExpanded ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'} transition">
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <button type="button" onclick="toggleStaffJobDetail('${esc(jobExpandKey)}')"
+                title="Click to expand job details for ${esc(jobId)}"
+                class="font-bold text-xs sm:text-sm text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 cursor-pointer">
+                ${esc(jobId)}
+              </button>
+            </td>
+            <td class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800">${esc(j.name || 'Customer')}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-600">${esc(dateOrAddr)}</td>
+            <td class="px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 text-right whitespace-nowrap">${esc(priceDisplay)}</td>
+          </tr>
+        `;
+
+        const detailRow = isJobExpanded
+          ? `
+            <tr class="bg-emerald-50/20">
+              <td colspan="4" class="px-4 py-3 border-t border-slate-100">
+                <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-slate-900">${esc(jobId)}</span>
+                    <span class="font-semibold bg-slate-100 text-slate-800 px-2 py-0.5 rounded-full">${esc(j.jobStatus || 'Pending')}</span>
+                    <span class="font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full">${esc(j.jobPaymentStatus || 'Outstanding')}</span>
+                    <span class="font-bold text-emerald-800">${esc(priceDisplay)}</span>
+                  </div>
+                  <div><span class="font-bold text-slate-700">Customer:</span> ${esc(j.name || 'Not provided')}${j.phone ? ' • ' + esc(j.phone) : ''}${j.email ? ' • ' + esc(j.email) : ''}</div>
+                  <div><span class="font-bold text-slate-700">Address:</span> ${esc(j.address || 'Not provided')}${j.jobDateTime ? ' • ' + esc(j.jobDateTime) : ''}</div>
+                  <div>
+                    <span class="font-bold text-slate-700">Job Details:</span>
+                    <p class="text-slate-700 mt-1 whitespace-pre-line">${esc(j.jobDetails || 'No job details recorded.')}</p>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `
+          : '';
+
+        return mainRow + detailRow;
+      }).join('');
+    }
+
+    function renderStaffJobHistoryChunkHtml(title, jobsList, staffKey, bucketKey) {
+      if (!jobsList || jobsList.length === 0) {
+        return `
+          <div>
+            ${renderSubSectionHeaderBar(title, 0)}
           </div>
-        `).join('');
+        `;
+      }
+
+      return `
+        <div>
+          ${renderSubSectionHeaderBar(title, jobsList.length)}
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-4 py-2">Job ID</th>
+                  <th class="px-4 py-2">Customer</th>
+                  <th class="px-4 py-2">Date / Address</th>
+                  <th class="px-4 py-2 text-right">Price</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${renderStaffJobHistoryRowsHtml(jobsList, staffKey, bucketKey)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExpandedStaffHistoryPanel(staffMember, staffKey) {
+      const staffNameLower = String(staffMember && staffMember.name || '').trim().toLowerCase();
+      const staffJobs = state.jobs.filter(j =>
+        String(j.jobStaff || '').trim().toLowerCase() === staffNameLower
+      );
+
+      const pendingJobs = staffJobs.filter(j => getStaffJobBucket(j) === 'PENDING');
+      const inProgressJobs = staffJobs.filter(j => getStaffJobBucket(j) === 'IN_PROGRESS');
+      const completedJobs = staffJobs.filter(j => getStaffJobBucket(j) === 'COMPLETED');
+
+      const currentFilter = staffHistoryFilterMap.get(staffKey) || 'ALL';
+
+      let bodyTablesHtml = '';
+      if (currentFilter === 'PENDING') {
+        bodyTablesHtml = renderStaffJobHistoryChunkHtml('Pending', pendingJobs, staffKey, 'PENDING');
+      } else if (currentFilter === 'IN_PROGRESS') {
+        bodyTablesHtml = renderStaffJobHistoryChunkHtml('In Progress', inProgressJobs, staffKey, 'IN_PROGRESS');
+      } else if (currentFilter === 'COMPLETED') {
+        bodyTablesHtml = renderStaffJobHistoryChunkHtml('Completed', completedJobs, staffKey, 'COMPLETED');
+      } else {
+        bodyTablesHtml =
+          renderStaffJobHistoryChunkHtml('Pending', pendingJobs, staffKey, 'PENDING') +
+          renderStaffJobHistoryChunkHtml('In Progress', inProgressJobs, staffKey, 'IN_PROGRESS') +
+          renderStaffJobHistoryChunkHtml('Completed', completedJobs, staffKey, 'COMPLETED');
+      }
+
+      return `
+        <div class="bg-slate-50/90 px-4 py-3.5 border-t border-slate-200">
+          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Job History — ${esc(staffMember.name || 'Staff Member')}</h3>
+                <p class="text-xs text-slate-500">Click any Job ID to view full job details.</p>
+              </div>
+              <select
+                aria-label="Filter job history for ${esc(staffMember.name || 'staff')}"
+                onchange="handleStaffHistoryFilterChange('${esc(staffKey)}', this.value)"
+                class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-medium text-slate-800">
+                <option value="ALL" ${currentFilter === 'ALL' ? 'selected' : ''}>All</option>
+                <option value="PENDING" ${currentFilter === 'PENDING' ? 'selected' : ''}>Pending</option>
+                <option value="IN_PROGRESS" ${currentFilter === 'IN_PROGRESS' ? 'selected' : ''}>In Progress</option>
+                <option value="COMPLETED" ${currentFilter === 'COMPLETED' ? 'selected' : ''}>Completed</option>
+              </select>
+            </div>
+            <div class="p-3 space-y-3">
+              ${bodyTablesHtml}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderStaff() {
       const board = document.getElementById('staffBoard');
-      board.innerHTML = state.staff.map(s => {
-        const assignedJobs = state.jobs.filter(j => String(j.jobStaff || '').trim().toLowerCase() === s.name.toLowerCase());
-        return `
-          <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="font-bold text-slate-900 text-sm">${esc(s.name)}</div>
-                <div class="text-xs text-slate-500">${esc(s.staffId)} • ${esc(s.phone || '')}</div>
-              </div>
-              <span class="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full">
-                ${assignedJobs.length} ${assignedJobs.length === 1 ? 'job' : 'jobs'}
-              </span>
-            </div>
-            <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5">
-              ${assignedJobs.length === 0
-                ? 'No jobs currently assigned.'
-                : assignedJobs.map(j => `<div>• <strong>${esc(j.jobId)}</strong> — ${esc(j.name || 'Job')} (${esc(j.jobStatus || 'Booked')} • ${esc(j.jobPaymentStatus || 'Outstanding')})</div>`).join('')}
-            </div>
-          </div>
+      if (!board) return;
+
+      if (!state.staff || state.staff.length === 0) {
+        board.innerHTML = renderEmptyBoardState('No staff members found.');
+        return;
+      }
+
+      const rowsHtml = state.staff.map((s, idx) => {
+        const staffKey = getStaffRowKey(s, idx);
+        const isExpanded = expandedStaffKey === staffKey;
+        const emailStr = String(s.email || '').trim();
+        const emailHtml = emailStr
+          ? `<a href="mailto:${esc(emailStr)}" class="text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2">${esc(emailStr)}</a>`
+          : `<span class="text-slate-400">—</span>`;
+
+        const mainRowHtml = `
+          <tr class="${isExpanded ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'} transition">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <button type="button" onclick="toggleStaffExpansion('${esc(staffKey)}')"
+                title="Click to expand Job History for ${esc(s.name || 'Staff Member')}"
+                class="font-bold text-emerald-800 hover:text-emerald-950 underline decoration-emerald-400 hover:decoration-emerald-700 underline-offset-2 text-left cursor-pointer">
+                ${esc(s.name || 'Staff Member')}
+              </button>
+              ${s.staffId ? `<div class="text-[11px] font-mono text-slate-400">${esc(s.staffId)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${renderPhoneLinkHtml(s.phone)}</td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${emailHtml}</td>
+          </tr>
         `;
+
+        const historyRowHtml = isExpanded
+          ? `<tr><td colspan="3" class="p-0">${renderExpandedStaffHistoryPanel(s, staffKey)}</td></tr>`
+          : '';
+
+        return mainRowHtml + historyRowHtml;
       }).join('');
+
+      board.innerHTML = renderDirectoryTableHtml(['Staff', 'Phone', 'Email'], rowsHtml);
     }
 
     function openNewCustomerModal() {
@@ -1919,7 +3082,7 @@
     async function handleAddCustomer(e) {
       e.preventDefault();
       const btn = document.getElementById('saveNewCustomerBtn');
-      btn.disabled = true;
+      setActionButtonState(btn, true);
 
       try {
         const payload = new URLSearchParams();
@@ -1935,7 +3098,7 @@
         if (result && result.result === 'success') {
           e.target.reset();
           closeNewCustomerModal();
-          await refreshFromBackend(false);
+          await refreshFromBackend({ notify: false, silent: false });
           showNotice(`Customer saved (${result.customerId}) to Google Sheets.`);
         } else {
           showNotice(`Error adding customer: ${(result && (result.message || result.error)) || 'Unknown error'}`);
@@ -1944,7 +3107,7 @@
         console.error(err);
         showNotice('Network error adding customer.');
       } finally {
-        btn.disabled = false;
+        setActionButtonState(btn, false);
       }
     }
 
@@ -1968,7 +3131,17 @@
       }
       renderAll();
       checkResetTokenInUrl();
-      refreshFromBackend(false);
+      refreshFromBackend({ notify: false, silent: false });
+
+      setInterval(() => {
+        refreshFromBackend({ notify: false, silent: true });
+      }, AUTO_REFRESH_INTERVAL_MS);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          refreshFromBackend({ notify: false, silent: true });
+        }
+      });
     });
   </script>
 </body>
