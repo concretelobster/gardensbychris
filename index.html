@@ -1594,15 +1594,19 @@ quoteForm.addEventListener('submit', e => {
     quoteSubmitBtn.textContent = 'Submitting Address...';
     quoteStatusDiv.textContent = '';
 
+    const notesValue = document.getElementById('quoteNotes').value.trim();
     const payload = new URLSearchParams();
-    payload.append('action', 'submitAddress');
+    payload.append('formType', 'Quote');
+    payload.append('action', 'submitQuote');
     payload.append('name', document.getElementById('quoteName').value.trim());
     payload.append('email', document.getElementById('quoteEmail').value.trim());
     payload.append('phone', document.getElementById('quotePhone').value.trim());
     payload.append('address', document.getElementById('quoteAddress').value.trim());
     payload.append('quoteDate', document.getElementById('quoteDate').value.trim());
     payload.append('quoteTime', document.getElementById('quoteTime').value.trim());
-    payload.append('notes', document.getElementById('quoteNotes').value.trim());
+    payload.append('notes', notesValue);
+    payload.append('message', notesValue);
+    payload.append('enquiry', notesValue);
 
     fetch(SCRIPT_URL, {
         method: 'POST',
@@ -1646,12 +1650,16 @@ enquiryForm.addEventListener('submit', e => {
     enquirySubmitBtn.textContent = 'Sending...';
     enquiryStatusDiv.textContent = '';
 
+    const messageValue = document.getElementById('custMessage').value.trim();
     const payload = new URLSearchParams();
+    payload.append('formType', 'Enquiry');
+    payload.append('action', 'submitEnquiry');
     payload.append('name', document.getElementById('custName').value.trim());
     payload.append('email', document.getElementById('custEmail').value.trim());
     payload.append('phone', document.getElementById('custPhone').value.trim());
     payload.append('address', document.getElementById('custAddress').value.trim());
-    payload.append('message', document.getElementById('custMessage').value.trim());
+    payload.append('message', messageValue);
+    payload.append('enquiry', messageValue);
 
     fetch(SCRIPT_URL, {
         method: 'POST',
