@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GBC Hub" />
   <meta name="theme-color" content="#064e3b" />
   <title>Gardens by Chris — Hub App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +18,7 @@
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
+      --netlify-clearance: 42px;
     }
 
     * {
@@ -30,7 +33,7 @@
       max-width: 100vw;
       overflow-x: hidden;
       overscroll-behavior-y: none;
-      padding-bottom: calc(5.25rem + var(--sab));
+      padding-bottom: calc(8.25rem + var(--sab));
     }
 
     .app-bg-accent {
@@ -70,10 +73,11 @@
 
     .app-header {
       padding-top: calc(0.65rem + var(--sat));
+      background-color: #064e3b;
     }
 
-    .bottom-nav {
-      padding-bottom: calc(0.45rem + var(--sab));
+    .bottom-nav-wrap {
+      padding-bottom: calc(var(--netlify-clearance) + var(--sab) + 0.35rem);
     }
 
     .app-card {
@@ -90,7 +94,6 @@
       transform: scale(0.975);
     }
 
-    /* Hide scrollbars on horizontal filter pills */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -133,10 +136,10 @@
   </select>
 
   <!-- ==================== NATIVE APP TOP BAR ==================== -->
-  <header class="app-header sticky top-0 z-30 bg-[#064e3b]/95 backdrop-blur-md text-white border-b border-white/10">
+  <header class="app-header sticky top-0 z-30 bg-[#064e3b] text-white border-b border-emerald-950/60 shadow-sm">
     <div class="app-shell px-4 pb-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+        <div class="w-9 h-9 rounded-2xl bg-emerald-950/60 border border-emerald-400/25 flex items-center justify-center overflow-hidden shrink-0">
           <img
             src="logo.png"
             alt="Gardens by Chris"
@@ -146,14 +149,14 @@
           <i data-lucide="sprout" class="hidden w-5 h-5 text-emerald-200"></i>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-300/90 leading-none">Gardens by Chris</div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 leading-none">Gardens by Chris</div>
           <h1 id="appHeaderSectionTitle" class="brand-title-font text-lg font-bold tracking-tight text-[#f8f4ec] leading-tight truncate mt-0.5">Home</h1>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="triggerManualSectionRefresh()" aria-label="Sync Data" title="Sync Data"
-          class="tap-scale w-9 h-9 rounded-full bg-white/12 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center cursor-pointer">
+          class="tap-scale w-9 h-9 rounded-full bg-emerald-950/55 hover:bg-emerald-900 border border-emerald-400/20 text-white flex items-center justify-center cursor-pointer">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
         <a href="staffhub.html" aria-label="Staff Hub" title="Switch to Staff App"
@@ -591,9 +594,9 @@
 
   </main>
 
-  <!-- ==================== NATIVE BOTTOM TAB BAR ==================== -->
-  <nav aria-label="App Navigation" class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-    <div class="app-shell px-2 pt-1.5 grid grid-cols-5 gap-1">
+  <!-- ==================== NATIVE BOTTOM TAB BAR (RAISED ABOVE NETLIFY BADGE) ==================== -->
+  <nav aria-label="App Navigation" class="bottom-nav-wrap fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <div class="app-shell px-2 pt-1.5 pb-1 grid grid-cols-5 gap-1">
       <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-emerald-800 cursor-pointer">
         <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center bg-emerald-100/90 transition">
           <i data-lucide="home" class="w-4 h-4"></i>
@@ -634,7 +637,7 @@
   </nav>
 
   <!-- ==================== "MORE" APP DRAWER (BOTTOM SHEET) ==================== -->
-  <div id="moreAppDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end justify-center" onclick="if(event.target === this) closeMoreAppDrawer()">
+  <div id="moreAppDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/55 flex items-end justify-center" onclick="if(event.target === this) closeMoreAppDrawer()">
     <div class="sheet-animate bg-white w-full max-w-[520px] rounded-t-3xl shadow-2xl overflow-hidden pb-6">
       <div class="pt-2.5 pb-1 flex justify-center">
         <div class="w-10 h-1.5 rounded-full bg-slate-200"></div>
@@ -694,7 +697,7 @@
   </div>
 
   <!-- ==================== BOTTOM SHEET MODAL: ADD CUSTOMER ==================== -->
-  <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center" onclick="if(event.target === this) closeNewCustomerModal()">
+  <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end justify-center" onclick="if(event.target === this) closeNewCustomerModal()">
     <div class="sheet-animate bg-white w-full max-w-[520px] rounded-t-3xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
       <div class="pt-2.5 pb-1 flex justify-center shrink-0">
         <div class="w-10 h-1.5 rounded-full bg-slate-200"></div>
