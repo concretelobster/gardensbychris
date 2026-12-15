@@ -80,6 +80,20 @@
       padding-bottom: calc(var(--netlify-clearance) + var(--sab) + 0.35rem);
     }
 
+    .bottom-scroll-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.25rem;
+    }
+
+    .nav-tab-btn {
+      flex: 0 0 21%;
+      min-width: 68px;
+    }
+
     .app-card {
       background: #ffffff;
       border-radius: 20px;
@@ -159,11 +173,11 @@
           class="tap-scale w-9 h-9 rounded-full bg-emerald-950/55 hover:bg-emerald-900 border border-emerald-400/20 text-white flex items-center justify-center cursor-pointer">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
-        <a href="staffhub.html" aria-label="Staff Hub" title="Switch to Staff App"
-          class="tap-scale h-9 px-3 rounded-full bg-white text-emerald-950 font-bold text-xs flex items-center gap-1.5 shadow-xs">
-          <i data-lucide="hard-hat" class="w-3.5 h-3.5 text-emerald-800"></i>
-          <span>Staff</span>
-        </a>
+        <button type="button" id="topAdminBtn" onclick="switchTab('admin')" aria-label="Admin" title="Open Admin"
+          class="tap-scale h-9 px-3 rounded-full bg-white text-emerald-950 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-800"></i>
+          <span>Admin</span>
+        </button>
       </div>
     </div>
   </header>
@@ -263,29 +277,6 @@
           <div class="mt-2">
             <div id="kpiOpenQuotes" class="text-2xl font-extrabold text-slate-900 leading-none">0</div>
             <div class="text-[11px] font-semibold text-slate-500 mt-1">Quotes</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Quick App Actions Strip -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="openNewBlankQuote()" class="tap-scale app-card px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer">
-          <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 truncate">New Quote</div>
-            <div class="text-[10px] text-slate-500 truncate">Price &amp; send</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="switchTab('invoices')" class="tap-scale app-card px-3.5 py-3 flex items-center gap-2.5 text-left cursor-pointer">
-          <span class="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
-            <i data-lucide="receipt" class="w-4 h-4"></i>
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 truncate">Send Invoice</div>
-            <div class="text-[10px] text-slate-500 truncate">Complete a job</div>
           </div>
         </button>
       </div>
@@ -594,21 +585,21 @@
 
   </main>
 
-  <!-- ==================== NATIVE BOTTOM TAB BAR (RAISED ABOVE NETLIFY BADGE) ==================== -->
+  <!-- ==================== HORIZONTALLY SCROLLABLE BOTTOM TAB BAR ==================== -->
   <nav aria-label="App Navigation" class="bottom-nav-wrap fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-    <div class="app-shell px-2 pt-1.5 pb-1 grid grid-cols-5 gap-1">
+    <div id="bottomNavScrollStrip" class="bottom-scroll-strip no-scrollbar app-shell px-2 pt-1.5 pb-1">
       <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-emerald-800 cursor-pointer">
         <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center bg-emerald-100/90 transition">
           <i data-lucide="home" class="w-4 h-4"></i>
         </div>
-        <span class="text-[10px] font-extrabold mt-0.5 leading-tight">Home</span>
+        <span class="text-[10px] font-extrabold mt-0.5 leading-tight whitespace-nowrap">Home</span>
       </button>
 
       <button type="button" data-nav="tracker" onclick="switchTab('tracker')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
         <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center transition">
           <i data-lucide="briefcase" class="w-4 h-4"></i>
         </div>
-        <span class="text-[10px] font-bold mt-0.5 leading-tight">Jobs</span>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Jobs</span>
       </button>
 
       <button type="button" data-nav="enquiries" onclick="switchTab('enquiries')" class="nav-tab-btn tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
@@ -616,7 +607,7 @@
           <i data-lucide="message-square" class="w-4 h-4"></i>
           <span id="navBadgeEnquiries" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-700 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[10px] font-bold mt-0.5 leading-tight">Enquiries</span>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Enquiries</span>
       </button>
 
       <button type="button" data-nav="quotes" onclick="switchTab('quotes')" class="nav-tab-btn tap-scale relative flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
@@ -624,77 +615,31 @@
           <i data-lucide="file-text" class="w-4 h-4"></i>
           <span id="navBadgeQuotes" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-700 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[10px] font-bold mt-0.5 leading-tight">Quotes</span>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Quotes</span>
       </button>
 
-      <button type="button" data-nav="more" onclick="openMoreAppDrawer()" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
+      <button type="button" data-nav="invoices" onclick="switchTab('invoices')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
         <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center transition">
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <i data-lucide="receipt" class="w-4 h-4"></i>
         </div>
-        <span class="text-[10px] font-bold mt-0.5 leading-tight">More</span>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Invoices</span>
+      </button>
+
+      <button type="button" data-nav="customers" onclick="switchTab('customers')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
+        <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+        </div>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Customers</span>
+      </button>
+
+      <button type="button" data-nav="staff" onclick="switchTab('staff')" class="nav-tab-btn tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer">
+        <div class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center transition">
+          <i data-lucide="hard-hat" class="w-4 h-4"></i>
+        </div>
+        <span class="text-[10px] font-bold mt-0.5 leading-tight whitespace-nowrap">Staff &amp; Rota</span>
       </button>
     </div>
   </nav>
-
-  <!-- ==================== "MORE" APP DRAWER (BOTTOM SHEET) ==================== -->
-  <div id="moreAppDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/55 flex items-end justify-center" onclick="if(event.target === this) closeMoreAppDrawer()">
-    <div class="sheet-animate bg-white w-full max-w-[520px] rounded-t-3xl shadow-2xl overflow-hidden pb-6">
-      <div class="pt-2.5 pb-1 flex justify-center">
-        <div class="w-10 h-1.5 rounded-full bg-slate-200"></div>
-      </div>
-      <div class="px-5 py-3 flex items-center justify-between border-b border-slate-100">
-        <div>
-          <h3 class="font-extrabold text-slate-900 text-base">Workspace Menu</h3>
-          <p class="text-xs text-slate-500">All Business Hub modules</p>
-        </div>
-        <button type="button" onclick="closeMoreAppDrawer()" class="tap-scale w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-4 grid grid-cols-2 gap-3">
-        <button type="button" onclick="closeMoreAppDrawer(); switchTab('invoices')" class="tap-scale bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer">
-          <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-            <i data-lucide="receipt" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <div class="font-extrabold text-slate-900 text-xs">Invoices</div>
-            <div class="text-[11px] text-slate-500">Complete &amp; bill</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="closeMoreAppDrawer(); switchTab('customers')" class="tap-scale bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer">
-          <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-            <i data-lucide="users" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <div class="font-extrabold text-slate-900 text-xs">Customers</div>
-            <div class="text-[11px] text-slate-500">Directory &amp; email</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="closeMoreAppDrawer(); switchTab('staff')" class="tap-scale bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer">
-          <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">
-            <i data-lucide="hard-hat" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <div class="font-extrabold text-slate-900 text-xs">Staff &amp; Rota</div>
-            <div class="text-[11px] text-slate-500">Team job history</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="closeMoreAppDrawer(); switchTab('admin')" class="tap-scale bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer">
-          <span class="w-10 h-10 rounded-2xl bg-slate-200 text-slate-800 flex items-center justify-center shrink-0">
-            <i data-lucide="shield" class="w-5 h-5"></i>
-          </span>
-          <div>
-            <div class="font-extrabold text-slate-900 text-xs">Admin</div>
-            <div class="text-[11px] text-slate-500">Password resets</div>
-          </div>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ==================== BOTTOM SHEET MODAL: ADD CUSTOMER ==================== -->
   <div id="customerModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end justify-center" onclick="if(event.target === this) closeNewCustomerModal()">
@@ -792,36 +737,32 @@
 
     /* ==================== APP NAVIGATION HELPERS ==================== */
 
-    function openMoreAppDrawer() {
-      const drawer = document.getElementById('moreAppDrawer');
-      if (drawer) {
-        drawer.classList.remove('hidden');
-        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-      }
-    }
-
-    function closeMoreAppDrawer() {
-      const drawer = document.getElementById('moreAppDrawer');
-      if (drawer) drawer.classList.add('hidden');
-    }
-
     function syncBottomNavActiveState(tabName) {
-      const primaryTabs = ['home', 'tracker', 'enquiries', 'quotes'];
-      const activeKey = primaryTabs.includes(tabName) ? tabName : 'more';
-
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const isMatch = btn.dataset.nav === activeKey;
+        const isMatch = btn.dataset.nav === tabName;
         const iconWrap = btn.querySelector('.nav-icon-wrap');
         if (isMatch) {
           btn.classList.remove('text-slate-500');
           btn.classList.add('text-emerald-800');
           if (iconWrap) iconWrap.classList.add('bg-emerald-100/90');
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
         } else {
           btn.classList.remove('text-emerald-800');
           btn.classList.add('text-slate-500');
           if (iconWrap) iconWrap.classList.remove('bg-emerald-100/90');
         }
       });
+
+      const topAdminBtn = document.getElementById('topAdminBtn');
+      if (topAdminBtn) {
+        if (tabName === 'admin') {
+          topAdminBtn.classList.remove('bg-white', 'text-emerald-950');
+          topAdminBtn.classList.add('bg-emerald-950', 'text-emerald-200', 'ring-1', 'ring-emerald-300/40');
+        } else {
+          topAdminBtn.classList.remove('bg-emerald-950', 'text-emerald-200', 'ring-1', 'ring-emerald-300/40');
+          topAdminBtn.classList.add('bg-white', 'text-emerald-950');
+        }
+      }
 
       const headerTitleEl = document.getElementById('appHeaderSectionTitle');
       if (headerTitleEl) {
@@ -1223,10 +1164,6 @@
     function isUserActivelyInteracting() {
       const customerModal = document.getElementById('customerModal');
       if (customerModal && !customerModal.classList.contains('hidden')) {
-        return true;
-      }
-      const moreDrawer = document.getElementById('moreAppDrawer');
-      if (moreDrawer && !moreDrawer.classList.contains('hidden')) {
         return true;
       }
       if (
